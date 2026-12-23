@@ -1380,6 +1380,13 @@ self.addEventListener('fetch',e=>{{
                        f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{g}');</script>")
         return "\n".join(out)
 
+    def body_extras():
+        src = cfg.get("affiliates_one_adlink_src", "").strip()
+        if not src:
+            return ""
+        return (f'<script>var ConverlyCustomData = {{channelId: null}};</script>\n'
+                f'<script async defer src="{html.escape(src)}"></script>')
+
     def ad_unit(slot_key):
         client = cfg.get("adsense_client", "").strip()
         slot = cfg.get(slot_key, "").strip()
@@ -1498,6 +1505,7 @@ self.addEventListener('fetch',e=>{{
   }});
 }})();
 </script>
+{body_extras()}
 </body>
 </html>"""
 
@@ -1746,7 +1754,7 @@ self.addEventListener('fetch',e=>{{
   location.replace('{prefix}/'+t+'/');
 }})();
 </script>
-</head><body style="font-family:system-ui;text-align:center;padding:60px">{links}</body></html>""")
+</head><body style="font-family:system-ui;text-align:center;padding:60px">{links}{body_extras()}</body></html>""")
 
     # 404 page
     write("404.html", render_page(default_lang, UI[default_lang]["notfound"], UI[default_lang]["notfound"],

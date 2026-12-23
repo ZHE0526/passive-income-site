@@ -1,5 +1,5 @@
 {
-    "site_url": "https://betterhomelab.pages.dev",
+  "site_url": "https://betterhomelab.pages.dev",
   "custom_domain": "",
   "contact_email": "eric260589@gmail.com",
   "gemini_model": "gemini-3.8-flash",
@@ -50,6 +50,7 @@
   "adsense_slot_top": "",
   "adsense_slot_mid": "",
   "google_site_verification": "HLrcj-HbOa2Pm-0iDZUdZHi0W8F4XHL5zaCfH3J5auQ",
+  "affiliates_one_adlink_src": "https://cdn.adotone.com/production/adlinks/7a85719a4eda32093bd417b21cff12fa4dea50775405b3dd9680f81a89f3da93.js",
   "ga4_id": "",
 
   "affiliates": [
