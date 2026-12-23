@@ -1,0 +1,1269 @@
+#!/usr/bin/env python3
+"""靜態雙語內容網站 + PWA + 互動工具建置器（零外部套件，純 Python 標準函式庫）。
+
+輸出到 dist/，包含：
+- 首頁（分類篩選、即時搜尋）、文章總覽、互動工具 App 頁、文章頁（目錄/閱讀進度/FAQ Schema/延伸閱讀）
+- 完整 AdSense 合規五頁（關於、聯絡、隱私權、使用條款、聯盟揭露）+ Cookie 同意條
+- PWA 套件（manifest.json、sw.js、PNG 圖示）、RSS Feed、sitemap.xml、robots.txt、ads.txt、_headers
+
+環境變數：
+  SITE_URL  覆蓋 config.json 的 site_url。設為空字串 "" 時會輸出通用根路徑（適合 Netlify / Cloudflare Drop）。
+"""
+import email.utils
+import html
+import json
+import math
+import os
+import pathlib
+import re
+import shutil
+import struct
+import urllib.parse
+import zlib
+from datetime import datetime, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+DIST = ROOT / "dist"
+
+
+def load_config():
+    return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+
+
+UI = {
+    "zh-TW": {
+        "latest": "精選指南", "all": "全部文章", "tools": "實用工具", "related": "延伸閱讀",
+        "toc": "本文目錄", "home": "首頁", "about": "關於我們", "contact": "聯絡我們",
+        "privacy": "隱私權政策", "terms": "使用條款", "disclosure": "聯盟行銷揭露",
+        "updated": "發布於", "read": "閱讀全文", "buy": "查看最新價格 →",
+        "notfound": "找不到這個頁面", "back": "回到首頁", "empty": "文章準備中，敬請期待！",
+        "search_ph": "搜尋文章關鍵字（例如：除濕機、冰箱、水垢…）",
+        "all_cats": "全部主題", "no_results": "找不到符合的文章，試試其他關鍵字。",
+        "min_read": "分鐘閱讀", "copy_link": "複製連結", "copied": "已複製！",
+        "install_app": "安裝成 App", "rss": "RSS 訂閱",
+        "hero_cta_tools": "開啟免費居家計算機", "hero_cta_all": "瀏覽全部指南",
+        "aff_note": "本文含有聯盟行銷連結。若你透過連結購買，我們可能獲得少量分潤，但不會增加你的任何花費，也不影響我們的評比與建議。",
+        "cookie_msg": "本站使用 Cookie 以改善瀏覽體驗、分析流量，並可能於啟用後顯示個人化廣告。",
+        "cookie_ok": "我知道了", "cookie_more": "隱私權政策",
+        "tools_title": "免費居家實用工具",
+        "tools_desc": "不用下載就能直接使用的居家規格計算機與 30 天斷捨離打卡工具，支援手機加到主畫面當 App 使用。",
+    },
+    "en": {
+        "latest": "Featured Guides", "all": "All Articles", "tools": "Free Tools", "related": "Related Reading",
+        "toc": "Table of Contents", "home": "Home", "about": "About", "contact": "Contact",
+        "privacy": "Privacy Policy", "terms": "Terms of Use", "disclosure": "Affiliate Disclosure",
+        "updated": "Published", "read": "Read guide", "buy": "Check latest price →",
+        "notfound": "Page not found", "back": "Back to home", "empty": "Articles coming soon!",
+        "search_ph": "Search guides (e.g., dehumidifier, closet, hard water...)",
+        "all_cats": "All Topics", "no_results": "No matching articles found. Try another keyword.",
+        "min_read": "min read", "copy_link": "Copy link", "copied": "Copied!",
+        "install_app": "Install App", "rss": "RSS Feed",
+        "hero_cta_tools": "Open Free Calculators", "hero_cta_all": "Browse All Guides",
+        "aff_note": "This article contains affiliate links. If you buy through them, we may earn a small commission at no extra cost to you. It never influences our recommendations.",
+        "cookie_msg": "This site uses cookies to improve your experience, measure traffic, and optionally serve personalized ads.",
+        "cookie_ok": "Got it", "cookie_more": "Privacy Policy",
+        "tools_title": "Free Interactive Home Tools",
+        "tools_desc": "Use our room appliance sizing calculator and interactive 30-day declutter tracker right in your browser—or install as a lightweight app.",
+    },
+}
+
+STATIC_PAGES = {
+    "zh-TW": {
+        "about": ("關於我們", """
+## 我們是誰
+**{site}** 專注於{niche}。我們相信好的居家決策不需要花好幾個小時爬文，因此把選購重點、清潔步驟與收納系統整理成清楚、誠實、照著做就能上手的指南。
+
+## 編輯原則與透明度
+- **實用優先**：每篇文章都以解決真實生活問題為出發點，提供具體步驟、檢查清單或規格對照表。
+- **誠實揭露**：本站文章由編輯團隊搭配 AI 工具協助彙整公開資料並進行結構化編修。商品價格、規格與供應狀態隨時可能變動，購買前請以品牌官網或購物平台最新標示為準。
+- **獨立評選**：我們透過廣告與聯盟行銷維持網站免費營運，合作關係不會左右我們的推薦標準。
+
+## 聯絡我們
+歡迎讀者回饋使用心得、指正資料或提出想看的主題：{email}
+"""),
+        "contact": ("聯絡我們", """
+感謝你造訪 **{site}**！如果你有以下需求，歡迎隨時寄信給我們：
+
+- **內容指正或補充**：發現文章資訊過期、連結失效或有更好的做法。
+- **主題許願**：希望我們整理特定小家電評比、收納方法或實務工具。
+- **合作洽談**：合法合規之品牌評測或授權詢問。
+
+## 聯絡信箱
+請來信至：**{email}**
+
+> 我們通常會在 2–5 個工作天內回覆。請勿寄送垃圾訊息或未經授權之商業推廣。
+"""),
+        "privacy": ("隱私權政策", """
+最後更新日期：{today}
+
+本隱私權政策說明 **{site}**（以下稱「本站」）在您造訪時如何蒐集、使用與保護相關資訊。
+
+## 1. 我們蒐集的資訊
+本站不要求會員註冊，亦不會主動蒐集您的真實姓名、身分證字號、付款資訊或通訊地址。當您使用本站的互動工具（例如斷捨離打卡清單）時，進度僅儲存在您自己的瀏覽器本機（`localStorage`），不會上傳至伺服器。
+
+## 2. Cookie、廣告與 Google AdSense
+- 本站可能使用 **Google AdSense** 等第三方廣告聯播網提供廣告服務。
+- 包括 Google 在內的第三方供應商會使用 Cookie，根據您先前造訪本站或網際網路上其他網站的紀錄放送廣告。
+- Google 使用廣告 Cookie，讓 Google 及其合作夥伴能根據您造訪本站及／或其他網站的情形放送廣告。
+- 您隨時可以前往 [Google 廣告設定](https://adssettings.google.com) 停用個人化廣告，或前往 [aboutads.info](https://www.aboutads.info) 管理第三方供應商的 Cookie。
+
+## 3. 數據分析
+本站可能使用 Google Analytics（GA4）了解網站整體流量與文章受歡迎程度，相關統計資料皆以去識別化方式彙整分析。
+
+## 4. 聯盟行銷連結
+本站部分文章包含合作電商平台之聯盟行銷連結。點擊該連結後，合作商家可能會在您的瀏覽器寫入追蹤 Cookie，以確認訂單來源。詳情請參閱本站《聯盟行銷揭露》。
+
+## 5. 政策更新與聯絡方式
+本站保留因應法規或服務調整更新本政策之權利。若對隱私權有任何疑問，請聯絡：**{email}**
+"""),
+        "terms": ("使用條款與免責聲明", """
+最後更新日期：{today}
+
+歡迎使用 **{site}**。造訪或使用本站內容與工具，即表示您同意以下條款：
+
+## 1. 資訊參考性質
+本站所有文章、規格計算機與整理指南皆僅供一般生活資訊參考，不構成專業工程、水電、醫療、法律或財務建議。操作清潔劑（特別是酸鹼性清潔產品）或電器設備時，請務必遵守原廠說明書與安全規範，切勿混用化學清潔劑。
+
+## 2. 資料正確性與變動
+我們盡力維持內容正確與更新，但不對第三方商品的價格、保固條款、庫存或規格變更作任何擔保。任何消費決定均由您自行評估與負責。
+
+## 3. 智慧財產權
+本站之版面設計、原創文字與互動工具受著作權法保護。未經書面同意，請勿整篇轉載或用於商業用途；歡迎以附帶來源連結之方式合理引用。
+
+## 4. 外部連結
+本站包含導向外部電商或資訊網站的連結，外部網站之內容與隱私措施非本站所能控制，使用時請參閱各網站之規範。
+
+## 5. 聯絡方式
+若對本條款有任何問題，請來信：**{email}**
+"""),
+        "disclosure": ("聯盟行銷揭露", """
+依據公平交易法與國際揭露規範（含美國 FTC 指引），**{site}** 在此透明說明本站的收益來源：
+
+- 本站部分文章中的商品連結屬於**聯盟行銷（Affiliate）連結**。
+- 當您點擊這些連結並於合作商家完成符合資格的消費時，本站可能會獲得少量推廣分潤。
+- **您支付的商品價格不會因此增加任何一毛錢。**
+- 這些分潤與廣告收入用於支付網域與維護成本，讓本站能持續免費提供實用文章與互動工具。
+- 我們僅推薦與文章主題高度相關、對讀者有實際幫助的品類或產品，分潤與否不影響我們的客觀分析。
+
+若有任何疑問，歡迎來信：**{email}**
+"""),
+    },
+    "en": {
+        "about": ("About", """
+## Who We Are
+**{site}** focuses on {niche}. We believe making smart everyday home decisions shouldn't require hours of sifting through cluttered forums. Our goal is to turn confusing options into clear, practical, action-ready guides and simple interactive tools.
+
+## Editorial Standards & Transparency
+- **Utility first**: Every guide is built around solving a real household problem with concrete steps, checklists, and comparison tables.
+- **Transparent creation**: Our articles are researched and structured with the help of AI tools and publicly available product documentation. Because prices and specifications change frequently, always verify details with the manufacturer or retailer before purchasing.
+- **Independent recommendations**: We keep this site free through display advertising and affiliate commissions. Commercial relationships never dictate what we recommend.
+
+## Contact
+Have feedback, a correction, or a topic request? Reach us at: {email}
+"""),
+        "contact": ("Contact Us", """
+Thanks for visiting **{site}**! We welcome reader messages for:
+
+- **Corrections or updates**: Let us know if a product has been discontinued or a link is broken.
+- **Topic suggestions**: Tell us which household problem or appliance category you'd like us to cover next.
+- **General inquiries**: Editorial or partnership questions.
+
+## Email
+Write to us at: **{email}**
+
+> We typically reply within 2–5 business days. Please note we do not accept paid link placements or undisclosed sponsored reviews.
+"""),
+        "privacy": ("Privacy Policy", """
+Last updated: {today}
+
+This Privacy Policy explains how **{site}** ("we", "this site") handles information when you visit.
+
+## 1. Information We Collect
+We do not require account registration and do not directly collect your name, address, or payment details. When you use our interactive tools (such as the 30-Day Declutter Tracker), your progress is stored locally in your own browser (`localStorage`) and is never sent to a server.
+
+## 2. Cookies, Advertising & Google AdSense
+- We may use third-party advertising services such as **Google AdSense** to display ads.
+- Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this site and/or other websites on the Internet.
+- Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites.
+- You may opt out of personalized advertising at [Google Ads Settings](https://adssettings.google.com), or opt out of third-party vendor cookies at [aboutads.info](https://www.aboutads.info).
+
+## 3. Analytics
+We may use Google Analytics (GA4) to understand overall site traffic and improve our content. Usage statistics are processed in aggregate.
+
+## 4. Affiliate Links
+Some links on this site are affiliate links. Clicking them may place a tracking cookie from the merchant to attribute qualifying purchases. See our Affiliate Disclosure for details.
+
+## 5. Contact
+Questions about this Privacy Policy? Email us at: **{email}**
+"""),
+        "terms": ("Terms of Use & Disclaimer", """
+Last updated: {today}
+
+By accessing **{site}**, you agree to the following terms:
+
+## 1. Informational Purposes Only
+All guides, sizing calculators, and checklists on this site are provided for general informational purposes only and do not constitute professional electrical, structural, medical, legal, or financial advice. Always follow manufacturer instructions and safety labels—especially when using appliances or chemical cleaning products (never mix bleach with acids or ammonia).
+
+## 2. Accuracy & Third-Party Changes
+We strive to keep information accurate, but product specs, availability, and prices change without notice. We make no warranties regarding third-party products or services.
+
+## 3. Intellectual Property
+Original text, layout, and tools on this site are protected by copyright. You may share short excerpts with a clear link back to the original page, but please do not republish full articles without permission.
+
+## 4. External Links
+We link to external merchants and resources for convenience. We are not responsible for the content or privacy practices of external websites.
+
+## 5. Contact
+Questions regarding these terms: **{email}**
+"""),
+        "disclosure": ("Affiliate Disclosure", """
+In accordance with FTC guidelines and consumer transparency standards, **{site}** discloses the following:
+
+- Some links in our articles are **affiliate links**.
+- If you click an affiliate link and make a qualifying purchase, we may earn a small commission.
+- **You never pay more because of an affiliate link.**
+- Commissions and advertising help cover hosting and maintenance so our guides and tools remain free for everyone.
+- Editorial independence comes first: commissions never influence our recommendations.
+
+As an Amazon Associate we earn from qualifying purchases (where applicable).
+
+Questions? Email **{email}**
+"""),
+    },
+}
+
+# ---------------------------------------------------------------- Asset Generators (Pure Python PNG + SVG)
+
+def make_png_icon(size):
+    """用純 Python 生成精美的圓角深青色 App 圖示 PNG（含白色極簡小屋圖形）。"""
+    pixels = bytearray()
+    r_corner = size * 0.22
+    cx, cy = size / 2.0, size / 2.0
+
+    def inside_rounded_rect(x, y):
+        dx = max(abs(x - cx) - (size / 2.0 - r_corner), 0.0)
+        dy = max(abs(y - cy) - (size / 2.0 - r_corner), 0.0)
+        return (dx * dx + dy * dy) <= (r_corner * r_corner)
+
+    def inside_house(x, y):
+        nx = (x - cx) / size
+        ny = (y - cy) / size
+        # Roof triangle (hollow thick chevron)
+        roof_y = -0.24 + abs(nx) * 0.85
+        if -0.34 <= nx <= 0.34 and roof_y <= ny <= roof_y + 0.095 and ny <= 0.06:
+            return True
+        # House body walls + door cutout
+        if -0.23 <= nx <= 0.23 and -0.02 <= ny <= 0.28:
+            # Door cutout
+            if -0.075 <= nx <= 0.075 and 0.09 <= ny <= 0.28:
+                return False
+            # Hollow interior above door
+            if -0.155 <= nx <= 0.155 and 0.04 <= ny <= 0.21:
+                return False
+            return True
+        return False
+
+    for y in range(size):
+        pixels.append(0)  # PNG filter type 0
+        t = y / max(size - 1, 1)
+        # Subtle vertical teal gradient (#0d9488 -> #0f766e -> #115e59)
+        bg_r = int(13 + (17 - 13) * t)
+        bg_g = int(148 + (94 - 148) * t)
+        bg_b = int(136 + (89 - 136) * t)
+        for x in range(size):
+            if not inside_rounded_rect(x + 0.5, y + 0.5):
+                pixels.extend((0, 0, 0, 0))
+            elif inside_house(x + 0.5, y + 0.5):
+                pixels.extend((255, 255, 255, 255))
+            else:
+                pixels.extend((bg_r, bg_g, bg_b, 255))
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    idat = zlib.compress(bytes(pixels), 9)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+
+
+def make_category_svg(cat_key, label, color):
+    """產生乾淨現代的幾何向量封面圖，讓文章與社群分享都像雜誌出版物。"""
+    shapes = {
+        "organization": '<rect x="520" y="70" width="190" height="190" rx="28" fill="#fff" opacity=".16"/><rect x="560" y="110" width="110" height="45" rx="12" fill="#fff" opacity=".32"/><rect x="560" y="170" width="110" height="45" rx="12" fill="#fff" opacity=".24"/>',
+        "cleaning": '<circle cx="620" cy="155" r="95" fill="#fff" opacity=".15"/><circle cx="550" cy="215" r="45" fill="#fff" opacity=".2"/><path d="M620 85 L635 140 L690 155 L635 170 L620 225 L605 170 L550 155 L605 140 Z" fill="#fff" opacity=".35"/>',
+        "appliances": '<rect x="530" y="65" width="175" height="205" rx="28" fill="#fff" opacity=".16"/><circle cx="618" cy="155" r="48" fill="none" stroke="#fff" stroke-width="14" opacity=".38"/><circle cx="618" cy="155" r="14" fill="#fff" opacity=".45"/>',
+        "small-spaces": '<rect x="515" y="75" width="95" height="185" rx="16" fill="#fff" opacity=".18"/><rect x="625" y="75" width="95" height="85" rx="16" fill="#fff" opacity=".28"/><rect x="625" y="175" width="95" height="85" rx="16" fill="#fff" opacity=".22"/>',
+    }
+    art = shapes.get(cat_key, shapes["organization"])
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{color}"/><stop offset="100%" stop-color="#0f172a" stop-opacity=".88"/></linearGradient></defs>
+<rect width="800" height="320" fill="{color}"/>
+<rect width="800" height="320" fill="url(#g)" opacity=".75"/>
+<circle cx="90" cy="300" r="170" fill="#fff" opacity=".06"/>
+{art}
+<text x="56" y="155" fill="#fff" opacity=".95" font-family="system-ui,-apple-system,sans-serif" font-size="38" font-weight="800">{html.escape(label)}</text>
+<rect x="56" y="180" width="76" height="6" rx="3" fill="#fff" opacity=".7"/>
+</svg>"""
+
+
+# ---------------------------------------------------------------- Markdown + FAQ Extractor
+
+def inline(s, prefix=""):
+    s = html.escape(s, quote=False)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<![\*\w])\*(?!\s)(.+?)(?<!\s)\*(?![\*\w])", r"<em>\1</em>", s)
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+               r'<a href="\2" rel="nofollow noopener" target="_blank">\1</a>', s)
+    s = re.sub(r"\[([^\]]+)\]\((/[^)\s]+)\)",
+               lambda m: f'<a href="{prefix}{m.group(2)}">{m.group(1)}</a>', s)
+    return s
+
+
+BLOCK_START = re.compile(r"(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
+
+
+def markdown(text, prefix=""):
+    lines = text.replace("\r", "").split("\n")
+    out, toc, i, hid = [], [], 0, 0
+    while i < len(lines):
+        st = lines[i].strip()
+        if not st:
+            i += 1
+            continue
+        m = re.match(r"(#{1,6})\s+(.*)", st)
+        if m:
+            lvl = min(max(len(m.group(1)), 2), 4)
+            txt = m.group(2).strip().rstrip("#").strip()
+            hid += 1
+            if lvl == 2:
+                toc.append((f"h{hid}", txt))
+            out.append(f'<h{lvl} id="h{hid}">{inline(txt, prefix)}</h{lvl}>')
+            i += 1
+            continue
+        if re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", st):
+            out.append("<hr>")
+            i += 1
+            continue
+        if st.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            rows = [r for r in rows if not all(re.fullmatch(r":?-+:?", c) for c in r if c) or not any(r)]
+            if rows:
+                h = "".join(f"<th>{inline(c, prefix)}</th>" for c in rows[0])
+                b = "".join("<tr>" + "".join(f"<td>{inline(c, prefix)}</td>" for c in r) + "</tr>" for r in rows[1:])
+                out.append(f'<div class="table-wrap"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>')
+            continue
+        for pat, tag in ((r"[-*+]\s+", "ul"), (r"\d+[.)]\s+", "ol")):
+            if re.match(pat, st):
+                items = []
+                while i < len(lines) and re.match(pat, lines[i].strip()):
+                    item = re.sub(pat, "", lines[i].strip(), count=1)
+                    item = re.sub(r"^\[( |x|X)\]\s*",
+                                  lambda mm: '<span class="chk">' + ("☐" if mm.group(1) == " " else "☑") + "</span> ", item)
+                    items.append(f"<li>{inline(item, prefix)}</li>")
+                    i += 1
+                out.append(f"<{tag}>{''.join(items)}</{tag}>")
+                break
+        else:
+            if st.startswith(">"):
+                q = []
+                while i < len(lines) and lines[i].strip().startswith(">"):
+                    q.append(lines[i].strip().lstrip(">").strip())
+                    i += 1
+                out.append(f"<blockquote>{inline(' '.join(q), prefix)}</blockquote>")
+                continue
+            p = []
+            while i < len(lines) and lines[i].strip() and (not p or not BLOCK_START.match(lines[i].strip())):
+                p.append(lines[i].strip())
+                i += 1
+            joined = "".join(p) if re.search(r"[\u4e00-\u9fff]", "".join(p)) else " ".join(p)
+            out.append(f"<p>{inline(joined, prefix)}</p>")
+        continue
+    return "\n".join(out), toc
+
+
+def extract_faqs(md_text):
+    """從 ## FAQ 或 ## 常見問題 區塊自動抽取問答，生成 Google FAQPage 結構化資料。"""
+    m = re.search(r"^##\s+(?:FAQ|常見問題).*?\n(.*)", md_text, re.M | re.S | re.I)
+    if not m:
+        return []
+    sec = m.group(1)
+    nxt = re.search(r"^##\s+", sec, re.M)
+    if nxt:
+        sec = sec[:nxt.start()]
+    pairs = re.findall(r"^###\s+(.+?)\n(.*?)(?=^###\s+|\Z)", sec, re.M | re.S)
+    faqs = []
+    for q, a in pairs:
+        clean_a = re.sub(r"[`*#>\[\]]+", "", a).strip()
+        clean_a = re.sub(r"\s+", " ", clean_a)
+        if q.strip() and clean_a:
+            faqs.append({"@type": "Question", "name": q.strip(),
+                         "acceptedAnswer": {"@type": "Answer", "text": clean_a}})
+    return faqs
+
+
+def reading_minutes(text, lang):
+    if lang == "zh-TW":
+        chars = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", text))
+        return max(2, math.ceil(chars / 420))
+    words = len(re.findall(r"\b\w+\b", text))
+    return max(2, math.ceil(words / 220))
+
+
+def apply_affiliates(body_html, lang, affs):
+    used = False
+
+    def box(m):
+        nonlocal used
+        a = affs.get(m.group(1))
+        if not a:
+            return ""
+        used = True
+        return (f'<div class="aff"><div class="aff-info"><span class="aff-badge">PICK</span>'
+                f'<strong>{html.escape(a["name"])}</strong>'
+                f'<small>{html.escape(a.get("note", ""))}</small></div>'
+                f'<a class="btn" href="{html.escape(a["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+                f'{UI[lang]["buy"]}</a></div>')
+
+    body_html = re.sub(r"<p>\s*\[\[aff:([\w\-]+)\]\]\s*</p>", box, body_html)
+    body_html = re.sub(r"\[\[aff:([\w\-]+)\]\]", box, body_html)
+    return body_html, used
+
+
+# ---------------------------------------------------------------- Interactive Tools HTML
+
+def tools_page_html(lang, prefix):
+    if lang == "zh-TW":
+        return f"""
+<section class="hero">
+  <span class="eyebrow">FREE INTERACTIVE APP</span>
+  <h1>免費居家實用工具</h1>
+  <p>無需註冊、資料只留在你的裝置。支援手機「加到主畫面」當成免費 App 使用。</p>
+</section>
+
+<div class="tool-grid">
+  <section class="tool-card" id="calc-tool">
+    <div class="tool-head">
+      <span class="tool-icon">⚡</span>
+      <div>
+        <h2>除濕機 &amp; 空氣清淨機規格計算機</h2>
+        <p class="meta">輸入房間坪數與環境條件，算出建議日除濕公升數與清淨機 CADR 值。</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>空間大小（坪）
+        <input type="number" id="c-ping" min="1" max="80" step="0.5" value="8">
+      </label>
+      <label>環境潮濕程度
+        <select id="c-humid">
+          <option value="0.8">一般乾燥／中南部晴天居多</option>
+          <option value="1.0" selected>台灣標準（北部／梅雨季）</option>
+          <option value="1.25">極潮濕（山區／林口／淡水／靠海／地下室）</option>
+        </select>
+      </label>
+      <label>是否有養寵物或過敏成員？
+        <select id="c-pet">
+          <option value="1.0" selected>一般家庭</option>
+          <option value="1.3">有寵物／過敏／常開窗臨大馬路</option>
+        </select>
+      </label>
+    </div>
+    <div class="result-box" id="c-result"></div>
+    <div class="tool-links">
+      <a href="{prefix}/zh-TW/dehumidifier-taiwan-buying-guide/">📖 閱讀：台灣除濕機選購完整指南 →</a>
+    </div>
+  </section>
+
+  <section class="tool-card" id="declutter-tool">
+    <div class="tool-head">
+      <span class="tool-icon">✅</span>
+      <div>
+        <h2>30 天斷捨離互動打卡挑戰</h2>
+        <p class="meta">每天只需 10 分鐘，點擊完成項目會自動保存在你的手機／電腦。</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><strong id="d-count">0 / 30 完成</strong><span id="d-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="d-bar" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="d-list"></div>
+    <div class="tool-actions">
+      <button type="button" class="btn-ghost" id="d-reset">重設全部進度</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){{
+  var pingEl=document.getElementById('c-ping'), humEl=document.getElementById('c-humid'), petEl=document.getElementById('c-pet'), resEl=document.getElementById('c-result');
+  function calc(){{
+    var ping=Math.max(1, parseFloat(pingEl.value)||8);
+    var hum=parseFloat(humEl.value)||1;
+    var pet=parseFloat(petEl.value)||1;
+    var sqm=ping*3.3058;
+    var lday=Math.ceil(ping*1.0*hum);
+    var ldayMax=Math.ceil(ping*1.25*hum);
+    var cadr=Math.ceil(sqm*2.8*4.5*pet/10)*10;
+    resEl.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>建議除濕能力</span><strong>'+Math.max(6,lday)+' – '+Math.max(8,ldayMax)+' 公升／日</strong><small>依台灣經濟部 B 式標準估算，買略大不買剛好更安靜省電</small></div>'+
+      '<div class="res-item"><span>建議清淨機 CADR</span><strong>'+cadr+' m³/h 以上</strong><small>約 '+Math.round(sqm)+' m²（'+ping+' 坪）每小時換氣 4–5 次</small></div>'+
+      '</div>';
+  }}
+  [pingEl,humEl,petEl].forEach(function(el){{el.addEventListener('input',calc);el.addEventListener('change',calc);}});
+  calc();
+
+  var tasks=[
+    'Day 1：清空皮夾發票、過期集點卡','Day 2：丟掉冰箱過期醬料與食材','Day 3：整理玄關穿不到的鞋子',
+    'Day 4：清出浴室空瓶與過期試用包','Day 5：處理茶几／餐桌雜物','Day 6：淘汰變形或泛黃的襪子內衣',
+    'Day 7：整理書桌電線與壞掉的充電線','Day 8：清點醫藥箱過期藥品（依規定回收）','Day 9：整理廚房抽屜免洗餐具與塑膠袋',
+    'Day 10：清出超過一年沒穿的上衣','Day 11：整理化妝品／保養品過期品','Day 12：丟掉破損毛巾與抹布',
+    'Day 13：處理積灰塵的舊雜誌與廣告傳單','Day 14：整理冷凍庫不明冰塊與過期肉品','Day 15：清出少用的保溫瓶與馬克杯',
+    'Day 16：整理衣櫃外套與換季衣物','Day 17：淘汰乾掉的原子筆與文具','Day 18：清理床頭櫃雜物',
+    'Day 19：整理包包內層與備用購物袋','Day 20：檢視零食櫃與茶包期限','Day 21：整理陽台不用的花盆與清潔工具',
+    'Day 22：刪除手機裡模糊截圖 50 張','Day 23：取消 5 個不看的廣告電子報','Day 24：整理電視櫃與說明書',
+    'Day 25：清出不合身的褲子與裙子','Day 26：整理儲藏室／床底收納箱','Day 27：檢視家中多餘的延長線與轉接頭',
+    'Day 28：整理保養工具、針線與五金盒','Day 29：打包捐贈或二手賣出的物品','Day 30：拍一張整齊房間照並建立「一進一出」規則'
+  ];
+  var KEY='bhl_declutter_zh';
+  var done=JSON.parse(localStorage.getItem(KEY)||'[]');
+  var listEl=document.getElementById('d-list');
+  function render(){{
+    listEl.innerHTML='';
+    tasks.forEach(function(t,i){{
+      var checked=done.indexOf(i)!==-1;
+      var lbl=document.createElement('label');
+      lbl.className='chk-item'+(checked?' is-done':'');
+      lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
+      lbl.querySelector('input').addEventListener('change',function(e){{
+        if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
+        else{{done=done.filter(function(x){{return x!==i;}});}}
+        localStorage.setItem(KEY,JSON.stringify(done));
+        render();
+      }});
+      listEl.appendChild(lbl);
+    }});
+    var pct=Math.round(done.length/tasks.length*100);
+    document.getElementById('d-count').textContent=done.length+' / '+tasks.length+' 完成';
+    document.getElementById('d-pct').textContent=pct+'%';
+    document.getElementById('d-bar').style.width=pct+'%';
+  }}
+  document.getElementById('d-reset').addEventListener('click',function(){{
+    if(confirm('確定要重設 30 天進度嗎？')){{done=[];localStorage.setItem(KEY,'[]');render();}}
+  }});
+  render();
+}})();
+</script>
+"""
+    return f"""
+<section class="hero">
+  <span class="eyebrow">FREE INTERACTIVE APP</span>
+  <h1>Free Home Sizing &amp; Declutter Tools</h1>
+  <p>No sign-up needed. Everything runs privately in your browser—and you can install this site to your phone home screen like an app.</p>
+</section>
+
+<div class="tool-grid">
+  <section class="tool-card" id="calc-tool">
+    <div class="tool-head">
+      <span class="tool-icon">⚡</span>
+      <div>
+        <h2>Dehumidifier &amp; Air Purifier Sizing Calculator</h2>
+        <p class="meta">Enter your room size and conditions to get recommended DOE pints/day and CADR ratings.</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>Room Size (sq ft)
+        <input type="number" id="c-sqft" min="50" max="3500" step="25" value="350">
+      </label>
+      <label>Dampness Level
+        <select id="c-humid">
+          <option value="0.85">Moderately Damp (musty only in humid weather)</option>
+          <option value="1.0" selected>Very Damp (consistently humid / basement)</option>
+          <option value="1.3">Wet / Coastal (condensation on windows or walls)</option>
+        </select>
+      </label>
+      <label>Air Quality Needs
+        <select id="c-pet">
+          <option value="1.0" selected>Standard household</option>
+          <option value="1.3">Pets, allergies, or smoke sensitivity</option>
+        </select>
+      </label>
+    </div>
+    <div class="result-box" id="c-result"></div>
+    <div class="tool-links">
+      <a href="{prefix}/en/dehumidifier-size-buying-guide/">📖 Read: Complete Dehumidifier Sizing Guide →</a>
+    </div>
+  </section>
+
+  <section class="tool-card" id="declutter-tool">
+    <div class="tool-head">
+      <span class="tool-icon">✅</span>
+      <div>
+        <h2>30-Day Interactive Declutter Tracker</h2>
+        <p class="meta">10 minutes a day. Your checkboxes save automatically in your browser.</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><strong id="d-count">0 / 30 completed</strong><span id="d-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="d-bar" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="d-list"></div>
+    <div class="tool-actions">
+      <button type="button" class="btn-ghost" id="d-reset">Reset progress</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){{
+  var sqftEl=document.getElementById('c-sqft'), humEl=document.getElementById('c-humid'), petEl=document.getElementById('c-pet'), resEl=document.getElementById('c-result');
+  function calc(){{
+    var sqft=Math.max(50, parseFloat(sqftEl.value)||350);
+    var hum=parseFloat(humEl.value)||1;
+    var pet=parseFloat(petEl.value)||1;
+    var pints=Math.max(20, Math.min(70, Math.round((sqft/500*22*hum)/5)*5));
+    var cfm=Math.ceil(sqft*0.65*pet/10)*10;
+    resEl.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>Recommended Dehumidifier</span><strong>'+pints+' – '+(pints+10)+' Pints / Day</strong><small>DOE 2019 standard rating (slightly oversizing runs quieter)</small></div>'+
+      '<div class="res-item"><span>Recommended Purifier CADR</span><strong>'+cfm+'+ CFM</strong><small>Targets ~4.8 air changes per hour for '+sqft+' sq ft</small></div>'+
+      '</div>';
+  }}
+  [sqftEl,humEl,petEl].forEach(function(el){{el.addEventListener('input',calc);el.addEventListener('change',calc);}});
+  calc();
+
+  var tasks=[
+    'Day 1: Clear wallet receipts & expired cards','Day 2: Toss expired fridge condiments','Day 3: Edit entryway shoes',
+    'Day 4: Clear empty shower bottles & old samples','Day 5: Reset coffee table / dining surface','Day 6: Toss worn-out socks & underwear',
+    'Day 7: Detangle desk cords & broken chargers','Day 8: Check medicine cabinet expiry dates','Day 9: Clear kitchen junk drawer',
+    'Day 10: Donate 5 tops you skipped all year','Day 11: Edit bathroom skincare & makeup','Day 12: Retire frayed towels & rags',
+    'Day 13: Recycle old magazines & mail piles','Day 14: Clear mystery items from freezer','Day 15: Thin out excess mugs & tumblers',
+    'Day 16: Sort coat closet & outerwear','Day 17: Test pens & toss dry markers','Day 18: Clear nightstand drawers',
+    'Day 19: Empty everyday bags & reusable totes','Day 20: Check pantry snacks & spices','Day 21: Tidy laundry area supplies',
+    'Day 22: Delete 50 blurry photos/screenshots','Day 23: Unsubscribe from 5 promo emails','Day 24: Recycle old appliance manuals',
+    'Day 25: Edit jeans & pants that no longer fit','Day 26: Tackle one under-bed bin','Day 27: Check spare cables & adapters',
+    'Day 28: Tidy toolbox & household hardware','Day 29: Drop off your donation box','Day 30: Adopt the one-in, one-out rule'
+  ];
+  var KEY='bhl_declutter_en';
+  var done=JSON.parse(localStorage.getItem(KEY)||'[]');
+  var listEl=document.getElementById('d-list');
+  function render(){{
+    listEl.innerHTML='';
+    tasks.forEach(function(t,i){{
+      var checked=done.indexOf(i)!==-1;
+      var lbl=document.createElement('label');
+      lbl.className='chk-item'+(checked?' is-done':'');
+      lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
+      lbl.querySelector('input').addEventListener('change',function(e){{
+        if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
+        else{{done=done.filter(function(x){{return x!==i;}});}}
+        localStorage.setItem(KEY,JSON.stringify(done));
+        render();
+      }});
+      listEl.appendChild(lbl);
+    }});
+    var pct=Math.round(done.length/tasks.length*100);
+    document.getElementById('d-count').textContent=done.length+' / '+tasks.length+' completed';
+    document.getElementById('d-pct').textContent=pct+'%';
+    document.getElementById('d-bar').style.width=pct+'%';
+  }}
+  document.getElementById('d-reset').addEventListener('click',function(){{
+    if(confirm('Reset your 30-day progress?')){{done=[];localStorage.setItem(KEY,'[]');render();}}
+  }});
+  render();
+}})();
+</script>
+"""
+
+
+# ---------------------------------------------------------------- Styles & Shell
+
+CSS = """
+:root{
+  --bg:#f8f7f3;--card:#ffffff;--ink:#181c20;--muted:#5b6470;--brand:#0f766e;--brand2:#115e59;
+  --line:#e5e2d8;--soft:#edf7f5;--warn-bg:#fffbeb;--warn-line:#fde68a;--shadow:0 4px 20px rgba(15,23,42,.05);
+}
+[data-theme="dark"]{
+  --bg:#0f1316;--card:#171d21;--ink:#edf1f5;--muted:#9aa6b2;--brand:#2dd4bf;--brand2:#5eead4;
+  --line:#263038;--soft:#142829;--warn-bg:#292211;--warn-line:#5c4813;--shadow:0 4px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.8 system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;transition:background .2s,color .2s}
+a{color:var(--brand);text-underline-offset:3px}a:hover{color:var(--brand2)}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+.narrow{max-width:780px;margin:0 auto}
+.progress-top{position:fixed;top:0;left:0;height:3px;width:0;background:var(--brand);z-index:100;transition:width .08s}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;color:var(--ink);letter-spacing:-.01em}
+.logo-mark{width:30px;height:30px;border-radius:8px;display:inline-block}
+nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:15px;font-weight:500}
+nav a:hover,nav a.active{color:var(--brand)}
+.icon-btn{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:6px 10px;cursor:pointer;font-size:14px;font-weight:600}
+.icon-btn:hover{border-color:var(--brand)}
+.hero{padding:44px 0 26px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--brand);background:var(--soft);padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.hero h1{font-size:36px;line-height:1.25;margin:0 0 12px;letter-spacing:-.02em}
+.hero p{color:var(--muted);font-size:18px;margin:0 0 20px;max-width:650px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff!important;text-decoration:none;padding:11px 20px;border-radius:11px;font-weight:700;font-size:15px;border:none;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink)!important;text-decoration:none;padding:10px 18px;border-radius:11px;font-weight:600;font-size:15px;border:1px solid var(--line);cursor:pointer}
+.btn-ghost:hover{border-color:var(--brand);color:var(--brand)!important}
+.controls{display:flex;flex-direction:column;gap:14px;margin:10px 0 24px}
+.search-input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15.5px;box-shadow:var(--shadow)}
+.search-input:focus{outline:2px solid var(--brand);border-color:transparent}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.pill:hover,.pill.is-active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:20px;padding:4px 0 44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:.18s}
+.card:hover{border-color:var(--brand);transform:translateY(-3px)}
+.card-cover{display:block;aspect-ratio:16/7;overflow:hidden;background:var(--soft)}
+.card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.cat-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--brand);background:var(--soft);padding:3px 9px;border-radius:99px;width:fit-content;margin-bottom:8px}
+.card h2{font-size:19px;line-height:1.4;margin:0 0 8px}
+.card h2 a{text-decoration:none;color:var(--ink)}
+.card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.65;flex:1}
+.meta{color:var(--muted);font-size:13.5px}
+.card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.card-foot a{text-decoration:none;font-weight:700}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 38px;margin:28px 0;box-shadow:var(--shadow)}
+.art-cover{width:100%;border-radius:14px;margin:0 0 22px;display:block;aspect-ratio:16/6.4;object-fit:cover}
+.breadcrumb{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.breadcrumb a{color:var(--muted);text-decoration:none}
+article h1{font-size:32px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
+.art-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px;margin-bottom:18px}
+article h2{font-size:23px;margin:36px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+article h3{font-size:18.5px;margin:24px 0 8px}
+article ul,article ol{padding-left:22px}article li{margin:6px 0}
+.chk{color:var(--brand);font-weight:700;margin-right:4px}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:16px 22px;margin:20px 0}
+.toc strong{display:block;margin-bottom:6px;font-size:15px}.toc ol{margin:0;padding-left:20px;font-size:15px}
+.table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700}tr:last-child td{border-bottom:none}
+blockquote{margin:18px 0;padding:12px 18px;border-left:4px solid var(--brand);background:var(--soft);border-radius:0 12px 12px 0}
+code{background:var(--soft);padding:2px 6px;border-radius:5px;font-size:.9em}
+.note{font-size:13.5px;color:var(--muted);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:11px 15px;margin:16px 0}
+.aff{display:flex;align-items:center;justify-content:space-between;gap:16px;border:2px solid var(--brand);border-radius:14px;padding:18px 20px;margin:22px 0;background:var(--soft)}
+.aff-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;background:var(--brand);color:#fff;padding:2px 7px;border-radius:6px;margin-right:8px}
+.aff small{display:block;color:var(--muted);margin-top:4px}
+.share-bar{display:flex;gap:10px;align-items:center;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.related{margin:0 0 48px}.related h2{font-size:22px;margin-bottom:16px}
+.tool-grid{display:grid;gap:24px;padding-bottom:52px}
+.tool-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 28px;box-shadow:var(--shadow)}
+.tool-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.tool-icon{font-size:28px;background:var(--soft);width:50px;height:50px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.tool-head h2{margin:0 0 4px;font-size:22px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.form-grid label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.form-grid input,.form-grid select{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.res-item{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.res-item span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.res-item strong{display:block;font-size:24px;color:var(--brand);margin:4px 0}
+.res-item small{color:var(--muted);font-size:13px}
+.tool-links{margin-top:14px;font-size:14.5px;font-weight:600}
+.progress-wrap{margin:12px 0 16px}.progress-meta{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.progress-track{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;background:var(--brand);transition:width .25s}
+.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:380px;overflow-y:auto;padding-right:4px}
+.chk-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer;background:var(--bg)}
+.chk-item.is-done{opacity:.65;text-decoration:line-through;background:var(--soft)}
+.tool-actions{margin-top:14px}
+.ad-slot{margin:22px 0;min-height:90px;text-align:center}
+.cookie-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:none;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:90;font-size:14px}
+.cookie-bar.show{display:flex}
+.top-btn{position:fixed;right:18px;bottom:20px;width:42px;height:42px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer;box-shadow:var(--shadow);display:none;font-size:18px;z-index:80}
+.top-btn.show{display:block}
+footer{border-top:1px solid var(--line);padding:32px 0 46px;color:var(--muted);font-size:14px;margin-top:24px}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--brand)}
+@media(max-width:640px){
+  body{font-size:15.5px}
+  article{padding:22px 18px;border-radius:14px}
+  .hero h1{font-size:28px}.hero p{font-size:16px}
+  article h1{font-size:25px}
+  .aff{flex-direction:column;align-items:flex-start}
+  .cookie-bar{flex-direction:column;align-items:flex-start}
+}
+"""
+
+
+def build():
+    cfg = load_config()
+    # 佔位值警告（不阻擋本機預覽，上架前必須更換）
+    if "YOUR-GITHUB-NAME" in str(cfg.get("site_url", "")):
+        print("⚠️ site_url 仍是佔位值，上架前請改為正式網址")
+    if cfg.get("contact_email") == "hello@example.com":
+        print("⚠️ contact_email 仍是範例信箱，上架前請改為真實聯絡信箱")
+    if not cfg.get("adsense_client"):
+        print("ℹ️ adsense_client 未設定：不輸出 ads.txt 與廣告碼（申請通過後再填）")
+    raw_base = os.environ.get("SITE_URL")
+    if raw_base is None:
+        raw_base = cfg.get("site_url", "")
+    base = raw_base.strip().rstrip("/")
+    parsed = urllib.parse.urlparse(base) if base.startswith("http") else urllib.parse.urlparse("")
+    prefix = parsed.path.rstrip("/")  # "" on root domain / Netlify / localhost, "/repo" on GitHub Pages
+    abs_base = base if base.startswith("http") else ""
+
+    affs = {a["id"]: a for a in cfg.get("affiliates", []) if a.get("url")}
+    cats = cfg.get("categories", {})
+    today = datetime.now(timezone.utc).date().isoformat()
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+
+    def write(rel, content):
+        path = DIST / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            path.write_bytes(content)
+        else:
+            path.write_text(content, encoding="utf-8")
+
+    # 1. Generate PWA PNG icons & category SVG covers
+    write("assets/icon-192.png", make_png_icon(192))
+    write("assets/icon-512.png", make_png_icon(512))
+    for ck, cv in cats.items():
+        for lang in cfg["languages"]:
+            write(f"assets/cat-{ck}-{lang}.svg", make_category_svg(ck, cv.get(lang, ck), cv.get("color", "#0f766e")))
+
+    # 2. PWA manifest & service worker
+    default_lang = cfg.get("default_lang", "zh-TW")
+    def_site = cfg["languages"][default_lang]["site_name"]
+    manifest = {
+        "name": def_site,
+        "short_name": def_site[:12],
+        "description": cfg["languages"][default_lang]["tagline"],
+        "start_url": f"{prefix}/{default_lang}/",
+        "scope": f"{prefix}/",
+        "display": "standalone",
+        "background_color": "#f8f7f3",
+        "theme_color": "#0f766e",
+        "icons": [
+            {"src": f"{prefix}/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": f"{prefix}/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        ],
+    }
+    write("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+    write("sw.js", f"""const CACHE='bhl-v1';
+const CORE=['{prefix}/{default_lang}/','{prefix}/{default_lang}/tools/','{prefix}/manifest.json'];
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));}});
+self.addEventListener('activate',e=>{{e.waitUntil(self.clients.claim());}});
+self.addEventListener('fetch',e=>{{
+  if(e.request.method!=='GET')return;
+  e.respondWith(fetch(e.request).then(r=>{{
+    if(r.ok && new URL(e.request.url).origin===location.origin){{
+      const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));
+    }}
+    return r;
+  }}).catch(()=>caches.match(e.request)));
+}});
+""")
+
+    def head_extras():
+        out = []
+        if cfg.get("google_site_verification"):
+            out.append(f'<meta name="google-site-verification" content="{html.escape(cfg["google_site_verification"])}">')
+        if cfg.get("adsense_client"):
+            c = html.escape(cfg["adsense_client"])
+            out.append(f'<meta name="google-adsense-account" content="{c}">')
+            out.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={c}" crossorigin="anonymous"></script>')
+        if cfg.get("ga4_id"):
+            g = html.escape(cfg["ga4_id"])
+            out.append(f'<script async src="https://www.googletagmanager.com/gtag/js?id={g}"></script>'
+                       f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{g}');</script>")
+        return "\n".join(out)
+
+    def ad_unit(slot_key):
+        client = cfg.get("adsense_client", "").strip()
+        slot = cfg.get(slot_key, "").strip()
+        if not (client and slot):
+            return ""
+        return (f'<div class="ad-slot"><ins class="adsbygoogle" style="display:block" '
+                f'data-ad-client="{html.escape(client)}" data-ad-slot="{html.escape(slot)}" '
+                f'data-ad-format="auto" data-full-width-responsive="true"></ins>'
+                f'<script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
+
+    def lang_switch(lang):
+        labels = {"zh-TW": "繁體中文", "en": "EN"}
+        return "".join(f'<a href="{prefix}/{l}/" hreflang="{l}">{labels.get(l, l)}</a>'
+                       for l in cfg["languages"] if l != lang)
+
+    def render_page(lang, title, desc, body, rel_path, extra_head="", og_type="website", og_img="", is_article=False, active_nav=""):
+        L, U = cfg["languages"][lang], UI[lang]
+        full_title = title if title == L["site_name"] else f"{title} | {L['site_name']}"
+        e = html.escape
+        canon = f"{abs_base}/{rel_path}" if abs_base else ""
+        canon_tag = f'<link rel="canonical" href="{canon}">\n<meta property="og:url" content="{canon}">' if canon else ""
+        og_img_url = f"{abs_base}/{og_img}" if (abs_base and og_img) else (f"{prefix}/{og_img}" if og_img else f"{prefix}/assets/icon-512.png")
+        prog_bar = '<div class="progress-top" id="read-progress"></div>' if is_article else ""
+        return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc)}">
+{canon_tag}
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:site_name" content="{e(L['site_name'])}">
+<meta property="og:image" content="{e(og_img_url)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="{prefix}/manifest.json">
+<link rel="icon" type="image/png" href="{prefix}/assets/icon-192.png">
+<link rel="apple-touch-icon" href="{prefix}/assets/icon-192.png">
+<link rel="alternate" type="application/rss+xml" title="{e(L['site_name'])} RSS" href="{prefix}/{lang}/feed.xml">
+<style>{CSS}</style>
+<script>try{{var t=localStorage.getItem('bhl_theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
+{head_extras()}
+{extra_head}
+</head>
+<body>
+{prog_bar}
+<header><div class="wrap">
+<a class="logo" href="{prefix}/{lang}/"><img class="logo-mark" src="{prefix}/assets/icon-192.png" alt=""><span>{e(L['site_name'])}</span></a>
+<nav>
+<a href="{prefix}/{lang}/" class="{'active' if active_nav=='home' else ''}">{U['home']}</a>
+<a href="{prefix}/{lang}/archive/" class="{'active' if active_nav=='archive' else ''}">{U['all']}</a>
+<a href="{prefix}/{lang}/tools/" class="{'active' if active_nav=='tools' else ''}">{U['tools']}</a>
+<a href="{prefix}/{lang}/about/" class="{'active' if active_nav=='about' else ''}">{U['about']}</a>
+{lang_switch(lang)}
+<button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme">🌓</button>
+<button type="button" class="icon-btn" id="pwa-install" style="display:none">📲 {U['install_app']}</button>
+</nav>
+</div></header>
+<main class="wrap">
+{body}
+</main>
+<footer><div class="wrap">
+<div class="foot-links">
+<a href="{prefix}/{lang}/about/">{U['about']}</a>
+<a href="{prefix}/{lang}/contact/">{U['contact']}</a>
+<a href="{prefix}/{lang}/privacy/">{U['privacy']}</a>
+<a href="{prefix}/{lang}/terms/">{U['terms']}</a>
+<a href="{prefix}/{lang}/disclosure/">{U['disclosure']}</a>
+<a href="{prefix}/{lang}/feed.xml">{U['rss']}</a>
+</div>
+<p>© {datetime.now().year} {e(L['site_name'])} · {e(L['tagline'])}</p>
+</div></footer>
+<div class="cookie-bar" id="cookie-bar">
+<span>{U['cookie_msg']} <a href="{prefix}/{lang}/privacy/">{U['cookie_more']}</a></span>
+<button type="button" class="btn" id="cookie-ok" style="padding:8px 16px;font-size:13.5px">{U['cookie_ok']}</button>
+</div>
+<button type="button" class="top-btn" id="top-btn" aria-label="Back to top">↑</button>
+<script>
+(function(){{
+  var tb=document.getElementById('theme-toggle');
+  if(tb)tb.addEventListener('click',function(){{
+    var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{{localStorage.setItem('bhl_theme',next);}}catch(e){{}}
+  }});
+  var cb=document.getElementById('cookie-bar');
+  try{{if(cb&&!localStorage.getItem('bhl_cookie_ok'))cb.classList.add('show');}}catch(e){{}}
+  var cok=document.getElementById('cookie-ok');
+  if(cok)cok.addEventListener('click',function(){{
+    try{{localStorage.setItem('bhl_cookie_ok','1');}}catch(e){{}}
+    cb.classList.remove('show');
+  }});
+  var topBtn=document.getElementById('top-btn'), rp=document.getElementById('read-progress');
+  window.addEventListener('scroll',function(){{
+    var y=window.scrollY||document.documentElement.scrollTop;
+    if(topBtn)topBtn.classList.toggle('show',y>400);
+    if(rp){{var h=document.documentElement.scrollHeight-window.innerHeight;rp.style.width=(h>0?Math.min(100,y/h*100):0)+'%';}}
+  }},{{passive:true}});
+  if(topBtn)topBtn.addEventListener('click',function(){{window.scrollTo({{top:0,behavior:'smooth'}});}});
+  if('serviceWorker' in navigator){{navigator.serviceWorker.register('{prefix}/sw.js').catch(function(){{}});}}
+  var deferred=null, ib=document.getElementById('pwa-install');
+  window.addEventListener('beforeinstallprompt',function(e){{e.preventDefault();deferred=e;if(ib)ib.style.display='inline-block';}});
+  if(ib)ib.addEventListener('click',function(){{if(!deferred)return;deferred.prompt();deferred=null;ib.style.display='none';}});
+}})();
+</script>
+</body>
+</html>"""
+
+    def load_posts(lang):
+        posts = []
+        lang_dir = CONTENT / lang
+        if not lang_dir.exists():
+            return posts
+        for f in sorted(lang_dir.glob("*.md")):
+            raw = f.read_text(encoding="utf-8")
+            m = re.match(r"---\n(.*?)\n---\n(.*)", raw, re.S)
+            if not m:
+                continue
+            meta = {}
+            for l in m.group(1).splitlines():
+                k, _, v = l.partition(":")
+                v = v.strip()
+                try:
+                    meta[k.strip()] = json.loads(v)
+                except ValueError:
+                    meta[k.strip()] = v
+            meta["slug"] = f.stem
+            meta["body"] = m.group(2)
+            meta.setdefault("title", f.stem)
+            cat = meta.get("category", "organization")
+            if cat not in cats:
+                cat = next(iter(cats), "organization")
+            meta["category"] = cat
+            meta["mins"] = reading_minutes(meta["body"], lang)
+            posts.append(meta)
+        posts.sort(key=lambda p: (str(p.get("date", "")), p["slug"]), reverse=True)
+        return posts
+
+    def card_html(lang, p):
+        e = html.escape
+        url = f"{prefix}/{lang}/{p['slug']}/"
+        c = cats.get(p["category"], {})
+        cname = f'{c.get("icon","")} {c.get(lang, p["category"])}'.strip()
+        cover = f"{prefix}/assets/cat-{p['category']}-{lang}.svg"
+        return (f'<div class="card" data-cat="{e(p["category"])}" data-search="{e((p["title"]+" "+p.get("description","")+" "+cname).lower())}">'
+                f'<a class="card-cover" href="{url}"><img src="{cover}" alt="{e(p["title"])}" loading="lazy"></a>'
+                f'<div class="card-body"><span class="cat-tag">{e(cname)}</span>'
+                f'<h2><a href="{url}">{e(p["title"])}</a></h2>'
+                f'<p>{e(p.get("description", ""))}</p>'
+                f'<div class="card-foot"><span>{e(p.get("date", ""))} · {p["mins"]} {UI[lang]["min_read"]}</span>'
+                f'<a href="{url}">{UI[lang]["read"]} →</a></div></div></div>')
+
+    def filter_script(lang):
+        return f"""<script>
+(function(){{
+  var input=document.getElementById('search-box'), pills=document.querySelectorAll('.pill'),
+      cards=document.querySelectorAll('#card-grid .card'), empty=document.getElementById('no-res'), cat='all';
+  function apply(){{
+    var q=(input?input.value:'').trim().toLowerCase(), shown=0;
+    cards.forEach(function(c){{
+      var ok=(cat==='all'||c.dataset.cat===cat)&&(!q||c.dataset.search.indexOf(q)!==-1);
+      c.style.display=ok?'':'none'; if(ok)shown++;
+    }});
+    if(empty)empty.style.display=shown?'none':'block';
+  }}
+  if(input)input.addEventListener('input',apply);
+  pills.forEach(function(p){{p.addEventListener('click',function(){{
+    pills.forEach(function(x){{x.classList.remove('is-active');}});
+    p.classList.add('is-active'); cat=p.dataset.cat; apply();
+  }});}});
+}})();
+</script>"""
+
+    sitemap = []
+    total = 0
+
+    for lang, L in cfg["languages"].items():
+        U, e = UI[lang], html.escape
+        posts = load_posts(lang)
+        total += len(posts)
+
+        pill_btns = f'<button type="button" class="pill is-active" data-cat="all">{U["all_cats"]} ({len(posts)})</button>'
+        for ck, cv in cats.items():
+            cnt = sum(1 for p in posts if p["category"] == ck)
+            if cnt:
+                pill_btns += f'<button type="button" class="pill" data-cat="{ck}">{cv.get("icon","")} {e(cv.get(lang, ck))} ({cnt})</button>'
+
+        cards_markup = "".join(card_html(lang, p) for p in posts) or f'<p class="card" style="padding:24px">{U["empty"]}</p>'
+        alt = ""
+        if abs_base:
+            alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{abs_base}/{l}/">' for l in cfg["languages"])
+            alt += f'<link rel="alternate" hreflang="x-default" href="{abs_base}/{default_lang}/">'
+
+        # Home page
+        home_body = (
+            f'<section class="hero">'
+            f'<span class="eyebrow">{e(L["site_name"])}</span>'
+            f'<h1>{e(L["site_name"])}</h1>'
+            f'<p>{e(L["tagline"])}</p>'
+            f'<div class="hero-actions">'
+            f'<a class="btn" href="{prefix}/{lang}/tools/">⚡ {U["hero_cta_tools"]}</a>'
+            f'<a class="btn-ghost" href="{prefix}/{lang}/archive/">{U["hero_cta_all"]}</a>'
+            f'</div></section>'
+            f'{ad_unit("adsense_slot_top")}'
+            f'<div class="controls">'
+            f'<input type="search" id="search-box" class="search-input" placeholder="{e(U["search_ph"])}" aria-label="Search">'
+            f'<div class="pills">{pill_btns}</div></div>'
+            f'<div class="cards" id="card-grid">{cards_markup}</div>'
+            f'<p id="no-res" style="display:none;text-align:center;color:var(--muted);padding:24px">{U["no_results"]}</p>'
+            f'{filter_script(lang)}'
+        )
+        write(f"{lang}/index.html",
+              render_page(lang, L["site_name"], L["tagline"], home_body, f"{lang}/", alt, active_nav="home"))
+        sitemap.append((f"{lang}/", posts[0]["date"] if posts else today))
+
+        # Archive page
+        arch_body = (
+            f'<section class="hero"><h1>{U["all"]}</h1><p>{e(L["tagline"])}</p></section>'
+            f'<div class="controls">'
+            f'<input type="search" id="search-box" class="search-input" placeholder="{e(U["search_ph"])}" aria-label="Search">'
+            f'<div class="pills">{pill_btns}</div></div>'
+            f'<div class="cards" id="card-grid">{cards_markup}</div>'
+            f'<p id="no-res" style="display:none;text-align:center;color:var(--muted);padding:24px">{U["no_results"]}</p>'
+            f'{filter_script(lang)}'
+        )
+        write(f"{lang}/archive/index.html",
+              render_page(lang, U["all"], L["tagline"], arch_body, f"{lang}/archive/", active_nav="archive"))
+        sitemap.append((f"{lang}/archive/", today))
+
+        # Interactive Tools page
+        write(f"{lang}/tools/index.html",
+              render_page(lang, U["tools_title"], U["tools_desc"], tools_page_html(lang, prefix),
+                          f"{lang}/tools/", active_nav="tools"))
+        sitemap.append((f"{lang}/tools/", today))
+
+        # Compliance Static Pages (5 pages)
+        for key, (stitle, md_src) in STATIC_PAGES[lang].items():
+            body_html, _ = markdown(md_src.format(site=L["site_name"], niche=L["niche"], email=cfg["contact_email"], today=today), prefix)
+            write(f"{lang}/{key}/index.html",
+                  render_page(lang, stitle, f"{stitle} - {L['site_name']}",
+                              f'<div class="narrow"><article><h1>{stitle}</h1>{body_html}</article></div>',
+                              f"{lang}/{key}/", active_nav=key))
+            sitemap.append((f"{lang}/{key}/", today))
+
+        # Article pages
+        rss_items = []
+        for p in posts:
+            rel_url = f"{lang}/{p['slug']}/"
+            full_url = f"{abs_base}/{rel_url}" if abs_base else f"{prefix}/{rel_url}"
+            body_html, toc = markdown(p["body"], prefix)
+            body_html, used_aff = apply_affiliates(body_html, lang, affs)
+            c = cats.get(p["category"], {})
+            cname = f'{c.get("icon","")} {c.get(lang, p["category"])}'.strip()
+            cover_rel = f"assets/cat-{p['category']}-{lang}.svg"
+
+            toc_html = ""
+            if len(toc) >= 3:
+                toc_html = f'<nav class="toc"><strong>{U["toc"]}</strong><ol>' + \
+                    "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in toc) + "</ol></nav>"
+            note = f'<p class="note">{U["aff_note"]}</p>' if used_aff else ""
+
+            # Prefer same-category related posts first
+            same_cat = [q for q in posts if q is not p and q["category"] == p["category"]]
+            other_cat = [q for q in posts if q is not p and q["category"] != p["category"]]
+            related = (same_cat + other_cat)[:3]
+            rel_html = ""
+            if related:
+                rel_html = f'<section class="related"><h2>{U["related"]}</h2><div class="cards">' + \
+                    "".join(card_html(lang, q) for q in related) + "</div></section>"
+
+            # JSON-LD: Article + BreadcrumbList + FAQPage
+            schemas = [{
+                "@context": "https://schema.org", "@type": "Article",
+                "headline": p["title"], "description": p.get("description", ""),
+                "datePublished": p.get("date", today), "dateModified": p.get("date", today),
+                "inLanguage": lang, "mainEntityOfPage": full_url,
+                "author": {"@type": "Organization", "name": L["site_name"]},
+                "publisher": {"@type": "Organization", "name": L["site_name"]},
+            }]
+            if abs_base:
+                schemas.append({
+                    "@context": "https://schema.org", "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": U["home"], "item": f"{abs_base}/{lang}/"},
+                        {"@type": "ListItem", "position": 2, "name": c.get(lang, p["category"]), "item": f"{abs_base}/{lang}/archive/"},
+                        {"@type": "ListItem", "position": 3, "name": p["title"], "item": full_url},
+                    ],
+                })
+            faqs = extract_faqs(p["body"])
+            if faqs:
+                schemas.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faqs})
+            ld_tags = "\n".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
+
+            art_body = (
+                f'<div class="narrow"><article>'
+                f'<div class="breadcrumb"><a href="{prefix}/{lang}/">{U["home"]}</a> › '
+                f'<a href="{prefix}/{lang}/archive/">{e(c.get(lang, p["category"]))}</a></div>'
+                f'<img class="art-cover" src="{prefix}/{cover_rel}" alt="{e(p["title"])}">'
+                f'<h1>{e(p["title"])}</h1>'
+                f'<div class="art-meta"><span class="cat-tag" style="margin:0">{e(cname)}</span>'
+                f'<span>{U["updated"]} {e(p.get("date", ""))}</span>'
+                f'<span>⏱ {p["mins"]} {U["min_read"]}</span></div>'
+                f'{note}{ad_unit("adsense_slot_top")}{toc_html}{body_html}{ad_unit("adsense_slot_mid")}'
+                f'<div class="share-bar"><button type="button" class="btn-ghost" id="copy-btn">🔗 {U["copy_link"]}</button>'
+                f'<a class="btn-ghost" href="{prefix}/{lang}/tools/">⚡ {U["tools"]}</a></div>'
+                f'</article></div>{rel_html}'
+                f'<script>document.getElementById("copy-btn").addEventListener("click",function(){{'
+                f'var b=this;if(navigator.clipboard)navigator.clipboard.writeText(location.href);'
+                f'b.textContent="✅ {U["copied"]}";setTimeout(function(){{b.textContent="🔗 {U["copy_link"]}";}},1800);}});</script>'
+            )
+            write(f"{lang}/{p['slug']}/index.html",
+                  render_page(lang, p["title"], p.get("description", ""), art_body, rel_url,
+                              ld_tags, "article", og_img=cover_rel, is_article=True))
+            sitemap.append((rel_url, p.get("date", today)))
+
+            # RSS item
+            pub_dt = datetime.strptime(p.get("date", today), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            rss_link = f"{abs_base}/{rel_url}" if abs_base else f"/{rel_url}"
+            rss_items.append(
+                f"<item><title>{e(p['title'])}</title><link>{e(rss_link)}</link>"
+                f"<guid>{e(rss_link)}</guid><pubDate>{email.utils.format_datetime(pub_dt)}</pubDate>"
+                f"<description>{e(p.get('description', ''))}</description></item>"
+            )
+
+        # RSS Feed
+        feed_link = f"{abs_base}/{lang}/" if abs_base else f"/{lang}/"
+        write(f"{lang}/feed.xml",
+              f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+              f'<title>{e(L["site_name"])}</title><link>{e(feed_link)}</link>'
+              f'<description>{e(L["tagline"])}</description><language>{lang}</language>'
+              + "".join(rss_items) + "</channel></rss>")
+
+    # Root redirector (auto language detection)
+    links = " · ".join(f'<a href="{prefix}/{l}/">{html.escape(cfg["languages"][l]["site_name"])}</a>' for l in cfg["languages"])
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{abs_base}/{l}/">' for l in cfg["languages"]) if abs_base else ""
+    canon_root = f'<link rel="canonical" href="{abs_base}/{default_lang}/">' if abs_base else ""
+    write("index.html", f"""<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(def_site)}</title>{canon_root}{alt}
+<link rel="manifest" href="{prefix}/manifest.json">
+<script>var l=(navigator.language||'').toLowerCase();location.replace('{prefix}/'+(l.indexOf('zh')===0||!{json.dumps('en' in cfg['languages'])}?'{default_lang}':'en')+'/');</script>
+</head><body style="font-family:system-ui;text-align:center;padding:60px">{links}</body></html>""")
+
+    # 404 page
+    write("404.html", render_page(default_lang, UI[default_lang]["notfound"], UI[default_lang]["notfound"],
+                                  f'<section class="hero" style="text-align:center"><h1>404</h1><p style="margin:0 auto 20px">{UI[default_lang]["notfound"]}</p>'
+                                  f'<a class="btn" href="{prefix}/{default_lang}/">{UI[default_lang]["back"]}</a></section>',
+                                  "404.html"))
+
+    # Sitemap & robots.txt
+    sm_base = abs_base if abs_base else "https://example.com"
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for rel_u, d in sitemap:
+        sm.append(f"<url><loc>{html.escape(sm_base + '/' + rel_u)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>")
+    sm.append("</urlset>")
+    write("sitemap.xml", "\n".join(sm))
+    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {sm_base}/sitemap.xml\n")
+
+    # AdSense ads.txt & Custom domain CNAME
+    if cfg.get("adsense_client"):
+        pub = cfg["adsense_client"].replace("ca-", "")
+        write("ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    if cfg.get("custom_domain", "").strip():
+        write("CNAME", cfg["custom_domain"].strip() + "\n")
+
+    # Netlify / Cloudflare Pages security & caching headers
+    write("_headers", """/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+""")
+    write(".nojekyll", "")
+    print(f"✅ 網站建置完成：{total} 篇文章 + 雙語互動工具 + PWA → {DIST}")
+    return total
+
+
+if __name__ == "__main__":
+    build()

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好生活實驗室 — 零程式碼上架操作指南</title>
+<style>
+body{margin:0;background:#f8f7f3;color:#181c20;font:16px/1.75 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 72px}
+h1{font-size:30px;margin:0 0 8px}h2{font-size:22px;margin:0 0 12px;color:#0f766e}h3{margin:18px 0 6px}
+.card{background:#fff;border:1px solid #e5e2d8;border-radius:16px;padding:24px 26px;margin:18px 0;box-shadow:0 4px 18px rgba(15,23,42,.04)}
+.tag{display:inline-block;background:#edf7f5;color:#0f766e;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.warn{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14.5px}
+code{background:#edf7f5;padding:2px 6px;border-radius:5px;font-size:.92em}
+ol li,ul li{margin:8px 0}
+a{color:#0f766e;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mini{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">LAUNCH GUIDE</span>
+  <h1>🏡 好生活實驗室 — 零程式碼上架與變現操作指南</h1>
+  <p>這個專案已經包含：<strong>12 篇雙語原創起始文章（繁中 6 篇＋英文 6 篇）</strong>、<strong>免費互動計算機與 30 天打卡 App</strong>、<strong>PWA 手機安裝支援</strong>、<strong>Google AdSense 合規五頁</strong>，以及<strong>每天自動 AI 發文腳本</strong>。</p>
+
+  <div class="card">
+    <span class="tag">先做這一步（3 分鐘）</span>
+    <h2>步驟 0：用視覺化後台改成你的資料</h2>
+    <ol>
+      <li>回到專案資料夾，雙擊 <code>開啟設定後台.bat</code>（不要自己手改 JSON）。</li>
+      <li>在瀏覽器中把「聯絡信箱」改成你的真實信箱，並確認站名與主題（也可先沿用預設的「好生活實驗室」）。</li>
+      <li>按 <strong>「一鍵重建網站 ＋ 產生上架 ZIP 檔」</strong>，系統會自動更新 <code>release/</code> 資料夾裡的兩個 ZIP 檔。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">最快 30 秒公開上架</span>
+    <h2>方案 A：Netlify Drop 拖曳即上架（最簡單，免 GitHub）</h2>
+    <ol>
+      <li>用瀏覽器打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">https://app.netlify.com/drop</a>（用 Google 帳號免費登入）。</li>
+      <li>把 <code>release/website-deploy-only.zip</code> <strong>先解壓縮成資料夾</strong>，再把整個資料夾直接拖進網頁框框裡（或改用 Cloudflare Pages 直接上傳 ZIP）。</li>
+      <li>等待約 15 秒，你就會立刻拿到一個公開的 <code>https://xxx.netlify.app</code> 網址 🎉</li>
+      <li>手機打開該網址，按「加到主畫面 / 安裝 App」，就能像原生 App 一樣運作！</li>
+    </ol>
+    <div class="warn">💡 <strong>Cloudflare Pages 也支援直接上傳 ZIP</strong>：登入 <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> → Workers &amp; Pages → Create → Pages → Direct Upload → 直接拖入 <code>website-deploy-only.zip</code> 即可免費無限流量上線。</div>
+  </div>
+
+  <div class="card">
+    <span class="tag">進階全自動（推薦長期經營）</span>
+    <h2>方案 B：GitHub Pages 每天自動 AI 寫文＋自動上架</h2>
+    <ol>
+      <li>免費申請 Gemini API Key：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">https://aistudio.google.com/apikey</a> → Create API key → 複製保存。</li>
+      <li>打開 <a href="https://github.com/new" target="_blank" rel="noopener">https://github.com/new</a>，Repository name 填 <code>passive-income-site</code>，選 <strong>Public</strong> → Create。</li>
+      <li>先在 <code>開啟設定後台.bat</code> 把正式網址改為 <code>https://你的GitHub帳號.github.io/passive-income-site</code> 並存檔。</li>
+      <li>把專案內所有檔案（含 <code>.github/workflows/daily.yml</code>）上傳到 GitHub（若網頁拖曳漏掉隱藏資料夾 <code>.github</code>，點 <strong>Add file → Create new file</strong>，檔名填 <code>.github/workflows/daily.yml</code> 貼上內容即可）。</li>
+      <li>到 Repo 的 <strong>Settings → Secrets and variables → Actions → New repository secret</strong>，新增 <code>GEMINI_API_KEY</code>。</li>
+      <li><strong>Settings → Pages</strong> → Source 選 <strong>GitHub Actions</strong>。</li>
+      <li><strong>Settings → Actions → General</strong> → Workflow permissions 選 <strong>Read and write permissions</strong> → Save。</li>
+      <li>到 <strong>Actions</strong> 分頁點「每日自動發文並部署」→ <strong>Run workflow</strong>，約 2 分鐘就公開上線，之後每天早上 9 點自動寫新文章並更新網站！</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag">開始賺取被動收入</span>
+    <h2>變現設定：Google AdSense ＋ 聯盟行銷</h2>
+    <div class="grid">
+      <div class="mini">
+        <h3>1. 聯盟行銷（最快有收入）</h3>
+        <ul>
+          <li>台灣：蝦皮分潤計畫、momo 分潤、聯盟網、通路王</li>
+          <li>英文：Amazon Associates、Impact、Awin</li>
+          <li>拿到推廣連結後，到 <code>開啟設定後台.bat</code> 的「聯盟商品管理」貼上即可，AI 寫新文章時會自動置入推薦卡片與合法揭露。</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>2. Google AdSense（流量廣告）</h3>
+        <ul>
+          <li>建議網站累積 <strong>20–30 篇以上</strong>文章並綁定自己的網域（一年約 NT$350）後再申請 <a href="https://adsense.google.com" target="_blank" rel="noopener">AdSense</a>。</li>
+          <li>通過後把 <code>ca-pub-...</code> 填進設定後台，網站會自動產生 <code>ads.txt</code> 與廣告程式碼。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">想上架到 Google Play 商店？</span>
+    <h2>選用：把這個網站免費打包成 Android App（TWA）</h2>
+    <p>本網站已內建完整的 <strong>PWA（manifest.json + 離線 Service Worker + 512px PNG 圖示）</strong>。網站公開上線後，只要把你的網址貼到微軟官方免費工具 <a href="https://www.pwabuilder.com/" target="_blank" rel="noopener">PWABuilder.com</a>，就能直接產出符合 Google Play 規範的 <code>.aab</code> 安裝檔（Google Play 開發者帳號一次性費用為 US$25）。</p>
+  </div>
+</div>
+</body>
+</html>

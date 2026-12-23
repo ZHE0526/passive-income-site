@@ -1,0 +1,91 @@
+{
+  "site_url": "https://zhe0526.github.io/passive-income-site",
+  "custom_domain": "",
+  "contact_email": "hello@example.com",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "articles_per_run": 1,
+  "default_lang": "zh-TW",
+  "languages": {
+    "zh-TW": {
+      "site_name": "好生活實驗室",
+      "tagline": "居家收納、清潔實測、小家電評比與省空間工具，幫你打造更輕鬆的理想生活",
+      "niche": "居家收納、清潔技巧、小家電評比與提升生活效率的好物",
+      "audience": "住在台灣、想讓家裡更整齊、省時省錢的上班族與小家庭"
+    },
+    "en": {
+      "site_name": "Better Home Lab",
+      "tagline": "Practical home organization guides, cleaning methods, appliance comparisons, and interactive home tools",
+      "niche": "home organization, cleaning tips, small appliances and productivity gear",
+      "audience": "busy adults and small families who want a tidier, more efficient home"
+    }
+  },
+  "categories": {
+    "organization": {
+      "zh-TW": "收納整理",
+      "en": "Organization",
+      "color": "#0f766e",
+      "icon": "📦"
+    },
+    "cleaning": {
+      "zh-TW": "清潔實務",
+      "en": "Cleaning",
+      "color": "#0369a1",
+      "icon": "✨"
+    },
+    "appliances": {
+      "zh-TW": "家電選購",
+      "en": "Appliances",
+      "color": "#b45309",
+      "icon": "⚡"
+    },
+    "small-spaces": {
+      "zh-TW": "小宅放大",
+      "en": "Small Spaces",
+      "color": "#6d28d9",
+      "icon": "📐"
+    }
+  },
+  "adsense_client": "",
+  "adsense_slot_top": "",
+  "adsense_slot_mid": "",
+  "google_site_verification": "",
+  "ga4_id": "",
+  "affiliates": [
+    {
+      "id": "example-vacuum",
+      "name": "（範例）輕量無線吸塵器",
+      "url": "",
+      "note": "適合小坪數、租屋族與寵物家庭（請至後台填入你的蝦皮 / momo 分潤連結）",
+      "langs": [
+        "zh-TW"
+      ]
+    },
+    {
+      "id": "example-dehumidifier",
+      "name": "（範例）一級能效除濕機 10–12L",
+      "url": "",
+      "note": "台灣潮濕氣候必備，適用 8–12 坪空間（請填入你的分潤連結）",
+      "langs": [
+        "zh-TW"
+      ]
+    },
+    {
+      "id": "example-label-maker",
+      "name": "(Example) Compact Bluetooth Label Maker",
+      "url": "",
+      "note": "Great for pantry, fridge, and closet zones (add your Amazon Associates link)",
+      "langs": [
+        "en"
+      ]
+    },
+    {
+      "id": "example-dehumidifier-en",
+      "name": "(Example) Energy Star 35-Pint Dehumidifier",
+      "url": "",
+      "note": "Quiet operation for bedrooms and mid-sized basements (add your affiliate link)",
+      "langs": [
+        "en"
+      ]
+    }
+  ]
+}
