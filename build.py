@@ -1442,7 +1442,6 @@ self.addEventListener('fetch',e=>{{
 <a href="{prefix}/{lang}/about/" class="{'active' if active_nav=='about' else ''}">{U['about']}</a>
 {lang_switch(lang)}
 <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme">🌓</button>
-<button type="button" class="icon-btn" id="pwa-install" style="display:none">📲 {U['install_app']}</button>
 </nav>
 </div></header>
 <main class="wrap">
@@ -1487,9 +1486,6 @@ self.addEventListener('fetch',e=>{{
   }},{{passive:true}});
   if(topBtn)topBtn.addEventListener('click',function(){{window.scrollTo({{top:0,behavior:'smooth'}});}});
   if('serviceWorker' in navigator){{navigator.serviceWorker.register('{prefix}/sw.js').catch(function(){{}});}}
-  var deferred=null, ib=document.getElementById('pwa-install');
-  window.addEventListener('beforeinstallprompt',function(e){{e.preventDefault();deferred=e;if(ib)ib.style.display='inline-block';}});
-  if(ib)ib.addEventListener('click',function(){{if(!deferred)return;deferred.prompt();deferred=null;ib.style.display='none';}});
   document.querySelectorAll('.email-safe').forEach(function(el){{
     try{{
       var addr=atob(el.dataset.u)+'@'+atob(el.dataset.d);
