@@ -1,0 +1,68 @@
+name: 每日自動發文草稿與部署
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AI 寫新文章草稿
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate.py
+      - name: 建立草稿 PR（人工審稿後才發佈）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- content topics; then echo "no new draft"; exit 0; fi
+          BRANCH="draft/auto-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "auto-writer"
+          git config user.email "auto-writer@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add content topics
+          git commit -m "draft: AI articles $(date -u +%F) (needs review)"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "AI 文章草稿 $(date -u +%F)（需人工審稿）" --body "每日自動化產生的草稿。請人工檢查內容品質、事實與聯盟揭露後再合併；合併後才會部署到 GitHub Pages。"
+  build:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 建置網站
+        run: python build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
