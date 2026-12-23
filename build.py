@@ -9,6 +9,7 @@
 環境變數：
   SITE_URL  覆蓋 config.json 的 site_url。設為空字串 "" 時會輸出通用根路徑（適合 Netlify / Cloudflare Drop）。
 """
+import base64
 import email.utils
 import html
 import json
@@ -434,6 +435,19 @@ def apply_affiliates(body_html, lang, affs):
     return body_html, used
 
 
+def protect_email_html(addr, lang):
+    """混淆聯絡信箱避免爬蟲抓去寄垃圾信，同時讓真實訪客與 AdSense 審核正常看到並可一鍵複製。"""
+    if "@" not in addr:
+        return html.escape(addr)
+    user, dom = addr.split("@", 1)
+    u64 = base64.b64encode(user.encode("utf-8")).decode("ascii")
+    d64 = base64.b64encode(dom.encode("utf-8")).decode("ascii")
+    copy_lbl = "複製信箱" if lang == "zh-TW" else "Copy"
+    copied_lbl = "已複製" if lang == "zh-TW" else "Copied"
+    return (f'<span class="email-safe" data-u="{u64}" data-d="{d64}" data-c="{copy_lbl}" data-ok="{copied_lbl}">'
+            f'<noscript>{html.escape(user)} [at] {html.escape(dom)}</noscript></span>')
+
+
 # ---------------------------------------------------------------- Interactive Tools HTML
 
 def tools_page_html(lang, prefix):
@@ -441,8 +455,14 @@ def tools_page_html(lang, prefix):
         return f"""
 <section class="hero">
   <span class="eyebrow">FREE INTERACTIVE APP</span>
-  <h1>免費居家實用工具</h1>
+  <h1>免費居家實用工具（4 合 1）</h1>
   <p>無需註冊、資料只留在你的裝置。支援手機「加到主畫面」當成免費 App 使用。</p>
+  <div class="pills" style="margin-top:12px">
+    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ 除濕機／清淨機計算機</a>
+    <a class="pill" style="text-decoration:none" href="#power-tool">💡 家電電費試算器</a>
+    <a class="pill" style="text-decoration:none" href="#declutter-tool">✅ 30 天斷捨離打卡</a>
+    <a class="pill" style="text-decoration:none" href="#moving-tool">📦 租屋搬家打包清單</a>
+  </div>
 </section>
 
 <div class="tool-grid">
@@ -478,6 +498,42 @@ def tools_page_html(lang, prefix):
     </div>
   </section>
 
+  <section class="tool-card" id="power-tool">
+    <div class="tool-head">
+      <span class="tool-icon">💡</span>
+      <div>
+        <h2>家電電費 &amp; 省電換機試算器</h2>
+        <p class="meta">快速試算除濕機、冷氣、清淨機或電暖器每天／每月／每年的電費（依輸入電價估算）。</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>快速帶入常見家電
+        <select id="p-preset">
+          <option value="180" selected>除濕機（一級能效約 180W）</option>
+          <option value="550">變頻冷氣（運轉平均約 550W）</option>
+          <option value="35">空氣清淨機（中速約 35W）</option>
+          <option value="1200">陶瓷電暖器（高檔約 1200W）</option>
+          <option value="80">定頻電熱水瓶保溫（約 80W）</option>
+          <option value="250">桌上型電腦＋螢幕（約 250W）</option>
+        </select>
+      </label>
+      <label>消耗功率（瓦 W）
+        <input type="number" id="p-watt" min="1" max="5000" step="5" value="180">
+      </label>
+      <label>每日使用時數（小時）
+        <input type="number" id="p-hours" min="0.5" max="24" step="0.5" value="8">
+      </label>
+      <label>每度電價（新台幣）
+        <input type="number" id="p-rate" min="1" max="15" step="0.1" value="3.5">
+      </label>
+    </div>
+    <div class="result-box" id="p-result"></div>
+    <div class="tool-links">
+      <a href="{prefix}/zh-TW/dehumidifier-taiwan-buying-guide/">📖 除濕機省電挑選重點 →</a> ·
+      <a href="{prefix}/zh-TW/cordless-vacuum-buying-guide/">📖 無線吸塵器選購指南 →</a>
+    </div>
+  </section>
+
   <section class="tool-card" id="declutter-tool">
     <div class="tool-head">
       <span class="tool-icon">✅</span>
@@ -493,6 +549,24 @@ def tools_page_html(lang, prefix):
     <div class="checklist" id="d-list"></div>
     <div class="tool-actions">
       <button type="button" class="btn-ghost" id="d-reset">重設全部進度</button>
+    </div>
+  </section>
+
+  <section class="tool-card" id="moving-tool">
+    <div class="tool-head">
+      <span class="tool-icon">📦</span>
+      <div>
+        <h2>租屋搬家 &amp; 退租點交檢查清單</h2>
+        <p class="meta">搬家前兩週到退租點交的 20 個必做步驟，避免漏東西或押金糾紛。</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><strong id="m-count">0 / 20 完成</strong><span id="m-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="m-bar" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="m-list"></div>
+    <div class="tool-actions">
+      <button type="button" class="btn-ghost" id="m-reset">重設搬家清單</button>
     </div>
   </section>
 </div>
@@ -516,7 +590,50 @@ def tools_page_html(lang, prefix):
   [pingEl,humEl,petEl].forEach(function(el){{el.addEventListener('input',calc);el.addEventListener('change',calc);}});
   calc();
 
-  var tasks=[
+  var preEl=document.getElementById('p-preset'), wEl=document.getElementById('p-watt'), hEl=document.getElementById('p-hours'), rEl=document.getElementById('p-rate'), pRes=document.getElementById('p-result');
+  preEl.addEventListener('change',function(){{wEl.value=preEl.value;calcPower();}});
+  function calcPower(){{
+    var w=Math.max(1,parseFloat(wEl.value)||180), h=Math.min(24,Math.max(0.5,parseFloat(hEl.value)||8)), r=Math.max(0.5,parseFloat(rEl.value)||3.5);
+    var dayKwh=w*h/1000, monKwh=dayKwh*30, yrCost=Math.round(dayKwh*365*r);
+    var monCost=Math.round(monKwh*r), save30=Math.round(yrCost*0.3);
+    pRes.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>每月預估電費</span><strong>約 NT$ '+monCost.toLocaleString()+'</strong><small>每日約 '+dayKwh.toFixed(2)+' 度（每月 '+monKwh.toFixed(1)+' 度）</small></div>'+
+      '<div class="res-item"><span>每年預估電費</span><strong>約 NT$ '+yrCost.toLocaleString()+'</strong><small>若改用省電 30% 一級能效機種，年省約 NT$ '+save30.toLocaleString()+'</small></div>'+
+      '</div>';
+  }}
+  [wEl,hEl,rEl].forEach(function(el){{el.addEventListener('input',calcPower);el.addEventListener('change',calcPower);}});
+  calcPower();
+
+  function mountChecklist(key, tasks, listId, countId, pctId, barId, resetId, confirmTxt){{
+    var done=JSON.parse(localStorage.getItem(key)||'[]');
+    var listEl=document.getElementById(listId);
+    function render(){{
+      listEl.innerHTML='';
+      tasks.forEach(function(t,i){{
+        var checked=done.indexOf(i)!==-1;
+        var lbl=document.createElement('label');
+        lbl.className='chk-item'+(checked?' is-done':'');
+        lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
+        lbl.querySelector('input').addEventListener('change',function(e){{
+          if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
+          else{{done=done.filter(function(x){{return x!==i;}});}}
+          localStorage.setItem(key,JSON.stringify(done));
+          render();
+        }});
+        listEl.appendChild(lbl);
+      }});
+      var pct=Math.round(done.length/tasks.length*100);
+      document.getElementById(countId).textContent=done.length+' / '+tasks.length+' 完成';
+      document.getElementById(pctId).textContent=pct+'%';
+      document.getElementById(barId).style.width=pct+'%';
+    }}
+    document.getElementById(resetId).addEventListener('click',function(){{
+      if(confirm(confirmTxt)){{done=[];localStorage.setItem(key,'[]');render();}}
+    }});
+    render();
+  }}
+
+  mountChecklist('bhl_declutter_zh',[
     'Day 1：清空皮夾發票、過期集點卡','Day 2：丟掉冰箱過期醬料與食材','Day 3：整理玄關穿不到的鞋子',
     'Day 4：清出浴室空瓶與過期試用包','Day 5：處理茶几／餐桌雜物','Day 6：淘汰變形或泛黃的襪子內衣',
     'Day 7：整理書桌電線與壞掉的充電線','Day 8：清點醫藥箱過期藥品（依規定回收）','Day 9：整理廚房抽屜免洗餐具與塑膠袋',
@@ -527,42 +644,34 @@ def tools_page_html(lang, prefix):
     'Day 22：刪除手機裡模糊截圖 50 張','Day 23：取消 5 個不看的廣告電子報','Day 24：整理電視櫃與說明書',
     'Day 25：清出不合身的褲子與裙子','Day 26：整理儲藏室／床底收納箱','Day 27：檢視家中多餘的延長線與轉接頭',
     'Day 28：整理保養工具、針線與五金盒','Day 29：打包捐贈或二手賣出的物品','Day 30：拍一張整齊房間照並建立「一進一出」規則'
-  ];
-  var KEY='bhl_declutter_zh';
-  var done=JSON.parse(localStorage.getItem(KEY)||'[]');
-  var listEl=document.getElementById('d-list');
-  function render(){{
-    listEl.innerHTML='';
-    tasks.forEach(function(t,i){{
-      var checked=done.indexOf(i)!==-1;
-      var lbl=document.createElement('label');
-      lbl.className='chk-item'+(checked?' is-done':'');
-      lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
-      lbl.querySelector('input').addEventListener('change',function(e){{
-        if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
-        else{{done=done.filter(function(x){{return x!==i;}});}}
-        localStorage.setItem(KEY,JSON.stringify(done));
-        render();
-      }});
-      listEl.appendChild(lbl);
-    }});
-    var pct=Math.round(done.length/tasks.length*100);
-    document.getElementById('d-count').textContent=done.length+' / '+tasks.length+' 完成';
-    document.getElementById('d-pct').textContent=pct+'%';
-    document.getElementById('d-bar').style.width=pct+'%';
-  }}
-  document.getElementById('d-reset').addEventListener('click',function(){{
-    if(confirm('確定要重設 30 天進度嗎？')){{done=[];localStorage.setItem(KEY,'[]');render();}}
-  }});
-  render();
+  ],'d-list','d-count','d-pct','d-bar','d-reset','確定要重設 30 天進度嗎？');
+
+  mountChecklist('bhl_moving_zh',[
+    '1. 提前 30 天通知原房東不續約並確認點交日','2. 預約搬家公司或貨車（確認樓層費與電梯）',
+    '3. 準備紙箱、氣泡紙、封箱膠帶與粗麥克筆','4. 打包前先斷捨離大型家具與不穿衣物',
+    '5. 重要證件、合約、存摺、珠寶獨立裝隨身包','6. 申請寬頻網路／第四台移機或退租',
+    '7. 更改銀行、網購（蝦皮／momo）、帳單收件地址','8. 搬家前 1 週開始清空消耗冰箱食材',
+    '9. 搬家前 24 小時拔除冰箱插頭並退冰擦乾','10. 每個紙箱側面與上方寫明「房間＋內容物」',
+    '11. 準備「第一晚救急箱」（盥洗、換洗衣、充電器、剪刀）','12. 拆下自己加裝的無痕掛鉤與濾水器',
+    '13. 清空陽台、鞋櫃與信箱殘留信件','14. 拍照記錄舊屋清潔後牆面、地板與家電狀況',
+    '15. 抄下並拍照存證舊屋水表、電表、瓦斯表度數','16. 確認結清水電瓦斯費並拿回租屋押金',
+    '17. 歸還全部鑰匙、磁扣與遙控器','18. 入住新家先拍「原始屋況與原有瑕疵」留底',
+    '19. 確認新家熱水器、冷氣、插座與門鎖正常','20. 新家換鎖或重設電子鎖密碼確保安全'
+  ],'m-list','m-count','m-pct','m-bar','m-reset','確定要重設搬家清單嗎？');
 }})();
 </script>
 """
     return f"""
 <section class="hero">
   <span class="eyebrow">FREE INTERACTIVE APP</span>
-  <h1>Free Home Sizing &amp; Declutter Tools</h1>
+  <h1>Free Home Tools Suite (4-in-1)</h1>
   <p>No sign-up needed. Everything runs privately in your browser—and you can install this site to your phone home screen like an app.</p>
+  <div class="pills" style="margin-top:12px">
+    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ Sizing Calculator</a>
+    <a class="pill" style="text-decoration:none" href="#power-tool">💡 Electricity Cost</a>
+    <a class="pill" style="text-decoration:none" href="#declutter-tool">✅ 30-Day Declutter</a>
+    <a class="pill" style="text-decoration:none" href="#moving-tool">📦 Moving Checklist</a>
+  </div>
 </section>
 
 <div class="tool-grid">
@@ -598,6 +707,41 @@ def tools_page_html(lang, prefix):
     </div>
   </section>
 
+  <section class="tool-card" id="power-tool">
+    <div class="tool-head">
+      <span class="tool-icon">💡</span>
+      <div>
+        <h2>Appliance Electricity Cost &amp; Energy Savings Calculator</h2>
+        <p class="meta">Estimate monthly and annual power costs for dehumidifiers, AC units, space heaters, and purifiers.</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>Common Appliance Preset
+        <select id="p-preset">
+          <option value="450" selected>35-Pint Dehumidifier (~450W)</option>
+          <option value="1500">Portable Space Heater (1500W)</option>
+          <option value="900">Window AC Unit (~900W avg)</option>
+          <option value="40">HEPA Air Purifier (40W)</option>
+          <option value="200">Desktop PC + Monitor (200W)</option>
+        </select>
+      </label>
+      <label>Wattage (W)
+        <input type="number" id="p-watt" min="1" max="5000" step="5" value="450">
+      </label>
+      <label>Hours Per Day
+        <input type="number" id="p-hours" min="0.5" max="24" step="0.5" value="8">
+      </label>
+      <label>Electricity Rate ($ / kWh)
+        <input type="number" id="p-rate" min="0.05" max="1.0" step="0.01" value="0.16">
+      </label>
+    </div>
+    <div class="result-box" id="p-result"></div>
+    <div class="tool-links">
+      <a href="{prefix}/en/dehumidifier-size-buying-guide/">📖 Energy-efficient dehumidifier guide →</a> ·
+      <a href="{prefix}/en/cordless-vs-corded-vacuum-guide/">📖 Cordless vs. corded vacuum guide →</a>
+    </div>
+  </section>
+
   <section class="tool-card" id="declutter-tool">
     <div class="tool-head">
       <span class="tool-icon">✅</span>
@@ -613,6 +757,24 @@ def tools_page_html(lang, prefix):
     <div class="checklist" id="d-list"></div>
     <div class="tool-actions">
       <button type="button" class="btn-ghost" id="d-reset">Reset progress</button>
+    </div>
+  </section>
+
+  <section class="tool-card" id="moving-tool">
+    <div class="tool-head">
+      <span class="tool-icon">📦</span>
+      <div>
+        <h2>Apartment Moving &amp; Security Deposit Checklist</h2>
+        <p class="meta">20 essential steps from 30 days out to move-in day—saved right in your browser.</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><strong id="m-count">0 / 20 completed</strong><span id="m-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-bar" id="m-bar" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="m-list"></div>
+    <div class="tool-actions">
+      <button type="button" class="btn-ghost" id="m-reset">Reset moving list</button>
     </div>
   </section>
 </div>
@@ -634,7 +796,49 @@ def tools_page_html(lang, prefix):
   [sqftEl,humEl,petEl].forEach(function(el){{el.addEventListener('input',calc);el.addEventListener('change',calc);}});
   calc();
 
-  var tasks=[
+  var preEl=document.getElementById('p-preset'), wEl=document.getElementById('p-watt'), hEl=document.getElementById('p-hours'), rEl=document.getElementById('p-rate'), pRes=document.getElementById('p-result');
+  preEl.addEventListener('change',function(){{wEl.value=preEl.value;calcPower();}});
+  function calcPower(){{
+    var w=Math.max(1,parseFloat(wEl.value)||450), h=Math.min(24,Math.max(0.5,parseFloat(hEl.value)||8)), r=Math.max(0.01,parseFloat(rEl.value)||0.16);
+    var dayKwh=w*h/1000, monKwh=dayKwh*30, monCost=(monKwh*r).toFixed(2), yrCost=(dayKwh*365*r).toFixed(0), save30=(dayKwh*365*r*0.3).toFixed(0);
+    pRes.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>Estimated Monthly Cost</span><strong>$'+monCost+' / mo</strong><small>'+dayKwh.toFixed(2)+' kWh/day ('+monKwh.toFixed(1)+' kWh/month)</small></div>'+
+      '<div class="res-item"><span>Estimated Yearly Cost</span><strong>$'+yrCost+' / yr</strong><small>Upgrading to a 30% more efficient Energy Star unit saves ~$'+save30+'/yr</small></div>'+
+      '</div>';
+  }}
+  [wEl,hEl,rEl].forEach(function(el){{el.addEventListener('input',calcPower);el.addEventListener('change',calcPower);}});
+  calcPower();
+
+  function mountChecklist(key, tasks, listId, countId, pctId, barId, resetId, confirmTxt){{
+    var done=JSON.parse(localStorage.getItem(key)||'[]');
+    var listEl=document.getElementById(listId);
+    function render(){{
+      listEl.innerHTML='';
+      tasks.forEach(function(t,i){{
+        var checked=done.indexOf(i)!==-1;
+        var lbl=document.createElement('label');
+        lbl.className='chk-item'+(checked?' is-done':'');
+        lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
+        lbl.querySelector('input').addEventListener('change',function(e){{
+          if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
+          else{{done=done.filter(function(x){{return x!==i;}});}}
+          localStorage.setItem(key,JSON.stringify(done));
+          render();
+        }});
+        listEl.appendChild(lbl);
+      }});
+      var pct=Math.round(done.length/tasks.length*100);
+      document.getElementById(countId).textContent=done.length+' / '+tasks.length+' completed';
+      document.getElementById(pctId).textContent=pct+'%';
+      document.getElementById(barId).style.width=pct+'%';
+    }}
+    document.getElementById(resetId).addEventListener('click',function(){{
+      if(confirm(confirmTxt)){{done=[];localStorage.setItem(key,'[]');render();}}
+    }});
+    render();
+  }}
+
+  mountChecklist('bhl_declutter_en',[
     'Day 1: Clear wallet receipts & expired cards','Day 2: Toss expired fridge condiments','Day 3: Edit entryway shoes',
     'Day 4: Clear empty shower bottles & old samples','Day 5: Reset coffee table / dining surface','Day 6: Toss worn-out socks & underwear',
     'Day 7: Detangle desk cords & broken chargers','Day 8: Check medicine cabinet expiry dates','Day 9: Clear kitchen junk drawer',
@@ -645,34 +849,20 @@ def tools_page_html(lang, prefix):
     'Day 22: Delete 50 blurry photos/screenshots','Day 23: Unsubscribe from 5 promo emails','Day 24: Recycle old appliance manuals',
     'Day 25: Edit jeans & pants that no longer fit','Day 26: Tackle one under-bed bin','Day 27: Check spare cables & adapters',
     'Day 28: Tidy toolbox & household hardware','Day 29: Drop off your donation box','Day 30: Adopt the one-in, one-out rule'
-  ];
-  var KEY='bhl_declutter_en';
-  var done=JSON.parse(localStorage.getItem(KEY)||'[]');
-  var listEl=document.getElementById('d-list');
-  function render(){{
-    listEl.innerHTML='';
-    tasks.forEach(function(t,i){{
-      var checked=done.indexOf(i)!==-1;
-      var lbl=document.createElement('label');
-      lbl.className='chk-item'+(checked?' is-done':'');
-      lbl.innerHTML='<input type="checkbox"'+(checked?' checked':'')+'><span>'+t+'</span>';
-      lbl.querySelector('input').addEventListener('change',function(e){{
-        if(e.target.checked){{if(done.indexOf(i)===-1)done.push(i);}}
-        else{{done=done.filter(function(x){{return x!==i;}});}}
-        localStorage.setItem(KEY,JSON.stringify(done));
-        render();
-      }});
-      listEl.appendChild(lbl);
-    }});
-    var pct=Math.round(done.length/tasks.length*100);
-    document.getElementById('d-count').textContent=done.length+' / '+tasks.length+' completed';
-    document.getElementById('d-pct').textContent=pct+'%';
-    document.getElementById('d-bar').style.width=pct+'%';
-  }}
-  document.getElementById('d-reset').addEventListener('click',function(){{
-    if(confirm('Reset your 30-day progress?')){{done=[];localStorage.setItem(KEY,'[]');render();}}
-  }});
-  render();
+  ],'d-list','d-count','d-pct','d-bar','d-reset','Reset your 30-day progress?');
+
+  mountChecklist('bhl_moving_en',[
+    '1. Give written move-out notice to landlord (30–60 days)','2. Book movers or rental truck & confirm elevator access',
+    '3. Gather boxes, packing tape, bubble wrap, and markers','4. Declutter and donate bulky items before packing',
+    '5. Pack passports, lease, IDs, and valuables in a carry bag','6. Schedule internet & utility transfer/cancellation dates',
+    '7. Submit mail forwarding & update bank/delivery addresses','8. Eat down pantry and freezer staples 1 week prior',
+    '9. Defrost and wipe dry the refrigerator 24 hours before','10. Label every box on the side with Room + Contents',
+    '11. Pack a "First-Night Essentials" box (toiletries, chargers, sheets)','12. Patch small nail holes & remove adhesive hooks',
+    '13. Deep clean oven, fridge, and bathroom for deposit return','14. Take timestamped photos & video of the empty old unit',
+    '15. Photograph final electric, water, and gas meter readings','16. Return all keys, fobs, and garage openers in person',
+    '17. Confirm forwarding address for security deposit refund','18. Walk through new place & photo-document existing wear',
+    '19. Test HVAC, hot water, smoke detectors, and all locks','20. Unpack bedroom and bathroom first on night one'
+  ],'m-list','m-count','m-pct','m-bar','m-reset','Reset your moving checklist?');
 }})();
 </script>
 """
@@ -798,13 +988,6 @@ footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--bran
 
 def build():
     cfg = load_config()
-    # 佔位值警告（不阻擋本機預覽，上架前必須更換）
-    if "YOUR-GITHUB-NAME" in str(cfg.get("site_url", "")):
-        print("⚠️ site_url 仍是佔位值，上架前請改為正式網址")
-    if cfg.get("contact_email") == "hello@example.com":
-        print("⚠️ contact_email 仍是範例信箱，上架前請改為真實聯絡信箱")
-    if not cfg.get("adsense_client"):
-        print("ℹ️ adsense_client 未設定：不輸出 ads.txt 與廣告碼（申請通過後再填）")
     raw_base = os.environ.get("SITE_URL")
     if raw_base is None:
         raw_base = cfg.get("site_url", "")
@@ -989,6 +1172,16 @@ self.addEventListener('fetch',e=>{{
   var deferred=null, ib=document.getElementById('pwa-install');
   window.addEventListener('beforeinstallprompt',function(e){{e.preventDefault();deferred=e;if(ib)ib.style.display='inline-block';}});
   if(ib)ib.addEventListener('click',function(){{if(!deferred)return;deferred.prompt();deferred=null;ib.style.display='none';}});
+  document.querySelectorAll('.email-safe').forEach(function(el){{
+    try{{
+      var addr=atob(el.dataset.u)+'@'+atob(el.dataset.d);
+      el.innerHTML='<a href="mailto:'+addr+'">'+addr+'</a> <button type="button" class="icon-btn" style="padding:2px 8px;font-size:12.5px;margin-left:4px">'+el.dataset.c+'</button>';
+      el.querySelector('button').addEventListener('click',function(){{
+        var b=this;if(navigator.clipboard)navigator.clipboard.writeText(addr);
+        b.textContent='✅ '+el.dataset.ok;setTimeout(function(){{b.textContent=el.dataset.c;}},1800);
+      }});
+    }}catch(e){{}}
+  }});
 }})();
 </script>
 </body>
@@ -1123,7 +1316,8 @@ self.addEventListener('fetch',e=>{{
 
         # Compliance Static Pages (5 pages)
         for key, (stitle, md_src) in STATIC_PAGES[lang].items():
-            body_html, _ = markdown(md_src.format(site=L["site_name"], niche=L["niche"], email=cfg["contact_email"], today=today), prefix)
+            body_html, _ = markdown(md_src.format(site=L["site_name"], niche=L["niche"], email="__EMAIL_SLOT__", today=today), prefix)
+            body_html = body_html.replace("__EMAIL_SLOT__", protect_email_html(cfg["contact_email"], lang))
             write(f"{lang}/{key}/index.html",
                   render_page(lang, stitle, f"{stitle} - {L['site_name']}",
                               f'<div class="narrow"><article><h1>{stitle}</h1>{body_html}</article></div>',
@@ -1224,7 +1418,8 @@ self.addEventListener('fetch',e=>{{
     canon_root = f'<link rel="canonical" href="{abs_base}/{default_lang}/">' if abs_base else ""
     write("index.html", f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(def_site)}</title>{canon_root}{alt}{head_extras()}
+<title>{html.escape(def_site)}</title>{canon_root}{alt}
+{head_extras()}
 <link rel="manifest" href="{prefix}/manifest.json">
 <script>var l=(navigator.language||'').toLowerCase();location.replace('{prefix}/'+(l.indexOf('zh')===0||!{json.dumps('en' in cfg['languages'])}?'{default_lang}':'en')+'/');</script>
 </head><body style="font-family:system-ui;text-align:center;padding:60px">{links}</body></html>""")
