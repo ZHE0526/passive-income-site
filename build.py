@@ -1224,7 +1224,7 @@ self.addEventListener('fetch',e=>{{
     canon_root = f'<link rel="canonical" href="{abs_base}/{default_lang}/">' if abs_base else ""
     write("index.html", f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(def_site)}</title>{canon_root}{alt}
+<title>{html.escape(def_site)}</title>{canon_root}{alt}{head_extras()}
 <link rel="manifest" href="{prefix}/manifest.json">
 <script>var l=(navigator.language||'').toLowerCase();location.replace('{prefix}/'+(l.indexOf('zh')===0||!{json.dumps('en' in cfg['languages'])}?'{default_lang}':'en')+'/');</script>
 </head><body style="font-family:system-ui;text-align:center;padding:60px">{links}</body></html>""")
