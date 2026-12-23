@@ -34,15 +34,20 @@ def save_cfg(cfg):
     CFG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def count_articles():
-    zh = len(list((CONTENT_DIR / "zh-TW").glob("*.md"))) if (CONTENT_DIR / "zh-TW").exists() else 0
-    en = len(list((CONTENT_DIR / "en").glob("*.md"))) if (CONTENT_DIR / "en").exists() else 0
-    return zh, en
+def count_articles(cfg):
+    counts = {}
+    for l in cfg.get("languages", {}):
+        d = CONTENT_DIR / l
+        counts[l] = len(list(d.glob("*.md"))) if d.exists() else 0
+    return counts
 
 
 def render_dashboard(msg=""):
     cfg = load_cfg()
-    zh_cnt, en_cnt = count_articles()
+    counts = count_articles(cfg)
+    total_cnt = sum(counts.values())
+    cnt_summary = " / ".join(f"{k}:{v}" for k, v in counts.items())
+    lang_opts = "".join(f'<option value="{k}">{k} ({v["site_name"]})</option>' for k, v in cfg.get("languages", {}).items())
     e = html.escape
     url_ok = "YOUR-GITHUB-NAME" not in cfg.get("site_url", "") and cfg.get("site_url", "").startswith("http")
     email_ok = "example.com" not in cfg.get("contact_email", "") and "@" in cfg.get("contact_email", "")
@@ -97,7 +102,7 @@ table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{border-bottom:
 <div class="card">
   <h2>1. 上架就緒度檢查</h2>
   <div class="checklist">
-    <div class="chk"><strong>起始文章數</strong><br>{badge(zh_cnt+en_cnt>=10, f"共 {zh_cnt+en_cnt} 篇（中 {zh_cnt} / 英 {en_cnt}）", f"僅 {zh_cnt+en_cnt} 篇")}</div>
+    <div class="chk"><strong>起始文章數</strong><br>{badge(total_cnt>=10, f"共 {total_cnt} 篇（{cnt_summary}）", f"僅 {total_cnt} 篇")}</div>
     <div class="chk"><strong>網站正式網址</strong><br>{badge(url_ok, "已設定", "尚未改掉範例網址")}</div>
     <div class="chk"><strong>聯絡信箱（AdSense 必備）</strong><br>{badge(email_ok, "已設定", "請改成你的真實信箱")}</div>
     <div class="chk"><strong>Google AdSense</strong><br>{badge(ads_ok, "已啟用", "待網站上線後申請")}</div>
@@ -138,7 +143,7 @@ table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{border-bottom:
       <label>顯示名稱<input name="name" required placeholder="例如 Dyson V12 無線吸塵器"></label>
       <label>分潤推廣連結（https://...）<input name="url" required placeholder="https://..."></label>
       <label>簡短推薦理由<input name="note" placeholder="適合小坪數與寵物家庭"></label>
-      <label>語系<select name="lang"><option value="zh-TW">繁體中文 (zh-TW)</option><option value="en">英文 (en)</option></select></label>
+      <label>語系<select name="lang">{lang_opts}</select></label>
     </div>
     <div class="actions"><button class="btn" type="submit">➕ 新增聯盟商品</button></div>
   </form>
@@ -148,7 +153,7 @@ table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{border-bottom:
   <h2>4. 新增待寫題目 ／ 立即用 AI 寫一篇測試</h2>
   <form method="post" action="/add-topic" style="margin-bottom:18px">
     <div class="grid">
-      <label>語系<select name="lang"><option value="zh-TW">繁體中文</option><option value="en">英文</option></select></label>
+      <label>語系<select name="lang">{lang_opts}</select></label>
       <label>新文章題目（像真人在 Google 搜尋的問句）<input name="topic" required placeholder="例如：租屋族小冰箱推薦與省電技巧"></label>
     </div>
     <div class="actions"><button class="btn" type="submit">📝 加入題目清單</button></div>
@@ -156,7 +161,7 @@ table{{width:100%;border-collapse:collapse;font-size:14px}}th,td{{border-bottom:
   <form method="post" action="/run-ai">
     <div class="grid">
       <label>Gemini API Key（免費申請：aistudio.google.com/apikey）<input type="password" name="api_key" required placeholder="貼上 AIza..."></label>
-      <label>生成語系<select name="lang"><option value="zh-TW">繁體中文 1 篇</option><option value="en">英文 1 篇</option></select></label>
+      <label>生成語系<select name="lang">{lang_opts}</select></label>
     </div>
     <div class="actions"><button class="btn btn-alt" type="submit">🤖 立即測試 AI 寫 1 篇文章</button></div>
   </form>

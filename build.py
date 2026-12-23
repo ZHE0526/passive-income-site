@@ -67,6 +67,57 @@ UI = {
         "tools_title": "Free Interactive Home Tools",
         "tools_desc": "Use our room appliance sizing calculator and interactive 30-day declutter tracker right in your browser—or install as a lightweight app.",
     },
+    "id": {
+        "latest": "Panduan Pilihan", "all": "Semua Artikel", "tools": "Alat Gratis", "related": "Bacaan Terkait",
+        "toc": "Daftar Isi", "home": "Beranda", "about": "Tentang Kami", "contact": "Kontak",
+        "privacy": "Kebijakan Privasi", "terms": "Ketentuan", "disclosure": "Pengungkapan Afiliasi",
+        "updated": "Dipublikasikan", "read": "Baca panduan", "buy": "Cek harga terbaru →",
+        "notfound": "Halaman tidak ditemukan", "back": "Kembali ke beranda", "empty": "Artikel segera hadir!",
+        "search_ph": "Cari panduan (mis. air fryer low watt, air purifier, rak dapur...)",
+        "all_cats": "Semua Topik", "no_results": "Artikel tidak ditemukan. Coba kata kunci lain.",
+        "min_read": "menit baca", "copy_link": "Salin tautan", "copied": "Tersalin!",
+        "install_app": "Pasang Aplikasi", "rss": "Feed RSS",
+        "hero_cta_tools": "Buka Kalkulator Listrik & Ruangan", "hero_cta_all": "Lihat Semua Panduan",
+        "aff_note": "Artikel ini mengandung tautan afiliasi. Jika Anda membeli melalui tautan ini, kami dapat menerima komisi kecil tanpa biaya tambahan bagi Anda.",
+        "cookie_msg": "Situs ini menggunakan cookie untuk meningkatkan pengalaman, menganalisis trafik, dan menayangkan iklan relevan.",
+        "cookie_ok": "Mengerti", "cookie_more": "Kebijakan Privasi",
+        "tools_title": "Kalkulator Listrik & Peralatan Rumah Gratis",
+        "tools_desc": "Hitung estimasi biaya listrik air fryer, AC, air purifier, dan kebutuhan CADR ruangan langsung di browser.",
+    },
+    "th": {
+        "latest": "คู่มือแนะนำ", "all": "บทความทั้งหมด", "tools": "เครื่องมือฟรี", "related": "บทความที่เกี่ยวข้อง",
+        "toc": "สารบัญ", "home": "หน้าแรก", "about": "เกี่ยวกับเรา", "contact": "ติดต่อเรา",
+        "privacy": "นโยบายความเป็นส่วนตัว", "terms": "ข้อกำหนดการใช้งาน", "disclosure": "การเปิดเผยลิงก์พันธมิตร",
+        "updated": "เผยแพร่เมื่อ", "read": "อ่านต่อ", "buy": "เช็กราคาล่าสุด →",
+        "notfound": "ไม่พบหน้านี้", "back": "กลับหน้าแรก", "empty": "กำลังเตรียมบทความใหม่!",
+        "search_ph": "ค้นหาบทความ (เช่น เครื่องฟอกอากาศ PM2.5, หม้อทอดไร้น้ำมัน, พัดลมพกพา...)",
+        "all_cats": "ทุกหมวดหมู่", "no_results": "ไม่พบบทความที่ตรงกัน ลองคำค้นอื่นดูนะครับ",
+        "min_read": "นาทีในการอ่าน", "copy_link": "คัดลอกลิงก์", "copied": "คัดลอกแล้ว!",
+        "install_app": "ติดตั้งแอป", "rss": "ฟีด RSS",
+        "hero_cta_tools": "เปิดเครื่องคำนวณค่าไฟและขนาดห้อง", "hero_cta_all": "ดูคู่มือทั้งหมด",
+        "aff_note": "บทความนี้มีลิงก์พันธมิตร (Affiliate) หากคุณสั่งซื้อผ่านลิงก์ดังกล่าว เราอาจได้รับค่าคอมมิชชันเล็กน้อยโดยไม่เพิ่มราคาสินค้าของคุณ",
+        "cookie_msg": "เว็บไซต์นี้ใช้คุกกี้เพื่อปรับปรุงประสบการณ์การใช้งาน วิเคราะห์สถิติ และแสดงโฆษณาที่เหมาะสม",
+        "cookie_ok": "รับทราบ", "cookie_more": "นโยบายความเป็นส่วนตัว",
+        "tools_title": "เครื่องคำนวณค่าไฟและขนาดเครื่องฟอกอากาศฟรี",
+        "tools_desc": "คำนวณค่าไฟหม้อทอดไร้น้ำมัน แอร์ เครื่องฟอกอากาศ และค่า CADR ที่เหมาะกับห้องคอนโดได้ฟรีทันที",
+    },
+    "vi": {
+        "latest": "Cẩm Nang Nổi Bật", "all": "Tất Cả Bài Viết", "tools": "Công Cụ Miễn Phí", "related": "Bài Viết Liên Quan",
+        "toc": "Mục Lục", "home": "Trang Chủ", "about": "Giới Thiệu", "contact": "Liên Hệ",
+        "privacy": "Chính Sách Bảo Mật", "terms": "Điều Khoản", "disclosure": "Công Bố Tiếp Thị Liên Kết",
+        "updated": "Đăng ngày", "read": "Đọc tiếp", "buy": "Xem giá mới nhất →",
+        "notfound": "Không tìm thấy trang", "back": "Về trang chủ", "empty": "Bài viết đang được cập nhật!",
+        "search_ph": "Tìm kiếm (vd: nồi chiên không dầu, máy lọc không khí PM2.5, robot hút bụi...)",
+        "all_cats": "Tất Cả Chủ Đề", "no_results": "Không tìm thấy bài viết phù hợp. Hãy thử từ khóa khác.",
+        "min_read": "phút đọc", "copy_link": "Sao chép liên kết", "copied": "Đã sao chép!",
+        "install_app": "Cài Ứng Dụng", "rss": "RSS Feed",
+        "hero_cta_tools": "Mở Công Cụ Tính Tiền Điện & CADR", "hero_cta_all": "Xem Tất Cả Cẩm Nang",
+        "aff_note": "Bài viết này có chứa liên kết tiếp thị liên kết (Affiliate). Nếu bạn mua hàng qua liên kết, chúng tôi có thể nhận một khoản hoa hồng nhỏ mà không làm tăng giá mua của bạn.",
+        "cookie_msg": "Trang web này sử dụng cookie để cải thiện trải nghiệm, phân tích lưu lượng và hiển thị quảng cáo phù hợp.",
+        "cookie_ok": "Đã hiểu", "cookie_more": "Chính sách bảo mật",
+        "tools_title": "Công Cụ Tính Tiền Điện & Chọn Máy Lọc Không Khí Miễn Phí",
+        "tools_desc": "Ước tính nhanh tiền điện nồi chiên không dầu, máy lạnh, máy lọc không khí và chỉ số CADR theo diện tích phòng.",
+    },
 }
 
 STATIC_PAGES = {
@@ -230,6 +281,160 @@ In accordance with FTC guidelines and consumer transparency standards, **{site}*
 As an Amazon Associate we earn from qualifying purchases (where applicable).
 
 Questions? Email **{email}**
+"""),
+    },
+    "id": {
+        "about": ("Tentang Kami", """
+## Siapa Kami
+**{site}** berfokus pada {niche}. Kami menyusun panduan praktis, jujur, dan mudah dipahami agar Anda lebih cepat memilih peralatan rumah tangga yang hemat listrik, awet, dan sesuai anggaran.
+
+## Standar Editorial & Transparansi
+- **Praktis & terstruktur**: Setiap panduan dilengkapi tabel perbandingan, langkah konkret, dan daftar periksa sebelum membeli.
+- **Transparan**: Artikel disusun dengan bantuan alat AI dan informasi publik yang tersedia. Harga dan spesifikasi produk dapat berubah sewaktu-waktu, selalu cek detail resmi penjual sebelum membeli.
+- **Independen**: Situs ini dibiayai oleh iklan dan komisi afiliasi tanpa memengaruhi objektivitas panduan kami.
+
+## Kontak
+Saran atau koreksi: **{email}**
+"""),
+        "contact": ("Kontak", """
+Terima kasih telah mengunjungi **{site}**! Anda dapat menghubungi kami untuk koreksi informasi, usulan topik peralatan rumah tangga, atau pertanyaan umum.
+
+## Email
+Hubungi kami di: **{email}**
+"""),
+        "privacy": ("Kebijakan Privasi", """
+Pembaruan terakhir: {today}
+
+Kebijakan Privasi ini menjelaskan bagaimana **{site}** mengelola informasi saat Anda mengunjungi situs ini.
+
+## 1. Informasi yang Dikumpulkan
+Kami tidak meminta pendaftaran akun maupun mengumpulkan data pribadi seperti nama atau alamat. Data alat interaktif disimpan secara lokal di browser Anda (`localStorage`).
+
+## 2. Cookie & Iklan
+Situs ini dapat menayangkan iklan pihak ketiga seperti **Google AdSense** yang menggunakan cookie untuk menampilkan iklan relevan. Anda dapat mengatur preferensi iklan di [Google Ads Settings](https://adssettings.google.com).
+
+## 3. Tautan Afiliasi & Analitik
+Sebagian tautan adalah tautan afiliasi (misalnya Shopee/Tokopedia/Lazada) yang menggunakan cookie pelacakan pesanan. Kami juga dapat menggunakan Google Analytics untuk statistik anonim.
+
+## 4. Kontak
+Pertanyaan privasi: **{email}**
+"""),
+        "terms": ("Ketentuan Penggunaan", """
+Pembaruan terakhir: {today}
+
+Semua artikel dan kalkulator di **{site}** disediakan hanya sebagai informasi umum rumah tangga, bukan nasihat teknis listrik, medis, hukum, atau keuangan. Selalu ikuti buku manual resmi produk dan standar keselamatan listrik rumah Anda.
+
+Pertanyaan: **{email}**
+"""),
+        "disclosure": ("Pengungkapan Afiliasi", """
+**{site}** berpartisipasi dalam program pemasaran afiliasi. Sebagian tautan produk pada artikel kami adalah tautan afiliasi:
+- Jika Anda membeli melalui tautan tersebut, kami dapat memperoleh komisi kecil.
+- **Harga yang Anda bayar tidak pernah menjadi lebih mahal.**
+- Komisi membantu menjaga situs dan alat kalkulator tetap gratis untuk semua pembaca.
+
+Pertanyaan: **{email}**
+"""),
+    },
+    "th": {
+        "about": ("เกี่ยวกับเรา", """
+## เราคือใคร
+**{site}** รวบรวมคู่มือเกี่ยวกับ{niche} เพื่อให้คุณตัดสินใจเลือกซื้อเครื่องใช้ไฟฟ้าและจัดระเบียบคอนโดหรือบ้านได้ง่ายขึ้น ประหยัดเวลา และคุ้มค่าที่สุด
+
+## แนวทางการจัดทำเนื้อหา
+- เน้นข้อมูลที่นำไปใช้ได้จริง มีตารางเปรียบเทียบและเช็กลิสต์ก่อนตัดสินใจซื้อ
+- บทความจัดทำโดยใช้เครื่องมือ AI ช่วยเรียบเรียงจากข้อมูลสาธารณะ ราคาและสเปกสินค้าอาจเปลี่ยนแปลงได้ โปรดตรวจสอบข้อมูลล่าสุดจากร้านค้าหรือผู้ผลิตก่อนสั่งซื้อ
+
+## ติดต่อเรา
+แนะนำหัวข้อหรือแจ้งแก้ไขข้อมูลได้ที่: **{email}**
+"""),
+        "contact": ("ติดต่อเรา", """
+ขอบคุณที่เข้าชม **{site}** หากต้องการแจ้งแก้ไขข้อมูล แนะนำสินค้าที่อยากให้ทำคู่มือเปรียบเทียบ หรือสอบถามทั่วไป สามารถส่งอีเมลหาเราได้
+
+## อีเมลติดต่อ
+**{email}**
+"""),
+        "privacy": ("นโยบายความเป็นส่วนตัว", """
+อัปเดตล่าสุด: {today}
+
+นโยบายนี้อธิบายการจัดการข้อมูลของ **{site}**
+
+## 1. ข้อมูลที่เราจัดเก็บ
+เราไม่บังคับสมัครสมาชิกและไม่เก็บชื่อหรือข้อมูลชำระเงินของคุณ ข้อมูลการใช้งานเครื่องมือคำนวณหรือเช็กลิสต์จะเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ (`localStorage`)
+
+## 2. คุกกี้และโฆษณา
+เว็บไซต์นี้อาจแสดงโฆษณาผ่านบริการบุคคลที่สาม เช่น **Google AdSense** ซึ่งใช้คุกกี้เพื่อแสดงโฆษณาที่เหมาะสม คุณสามารถจัดการการตั้งค่าได้ที่ [Google Ads Settings](https://adssettings.google.com)
+
+## 3. ลิงก์พันธมิตรและสถิติ
+บางลิงก์เป็นลิงก์พันธมิตร (เช่น Shopee / Lazada) ซึ่งอาจใช้คุกกี้เพื่อระบุแหล่งที่มาของคำสั่งซื้อ
+
+## 4. ติดต่อสอบถาม
+**{email}**
+"""),
+        "terms": ("ข้อกำหนดการใช้งาน", """
+อัปเดตล่าสุด: {today}
+
+บทความและเครื่องคำนวณบน **{site}** จัดทำขึ้นเพื่อให้ข้อมูลทั่วไปเท่านั้น ไม่ถือเป็นคำแนะนำทางการแพทย์ วิศวกรรมไฟฟ้า กฎหมาย หรือการเงิน โปรดปฏิบัติตามคู่มือความปลอดภัยของผู้ผลิตเสมอ
+
+ติดต่อ: **{email}**
+"""),
+        "disclosure": ("การเปิดเผยลิงก์พันธมิตร", """
+เพื่อความโปร่งใส **{site}** ขอแจ้งว่าบางลิงก์สินค้าในบทความของเราเป็นลิงก์พันธมิตร (Affiliate Links):
+- หากคุณสั่งซื้อสินค้าผ่านลิงก์ดังกล่าว เราอาจได้รับค่าคอมมิชชันเล็กน้อย
+- **คุณไม่ต้องจ่ายค่าสินค้าเพิ่มขึ้นแม้แต่บาทเดียว**
+- รายได้ส่วนนี้ช่วยสนับสนุนให้เว็บไซต์และเครื่องมือคำนวณใช้งานได้ฟรีต่อไป
+
+ติดต่อ: **{email}**
+"""),
+    },
+    "vi": {
+        "about": ("Giới Thiệu", """
+## Chúng Tôi Là Ai
+**{site}** tập trung vào {niche}. Chúng tôi biên soạn các hướng dẫn thực tế, bảng so sánh rõ ràng và công cụ tính toán miễn phí giúp bạn chọn mua đồ gia dụng bền, tiết kiệm điện và phù hợp với không gian sống.
+
+## Nguyên Tắc Biên Tập
+- Ưu tiên tính ứng dụng thực tế với bảng đối chiếu và danh sách kiểm tra trước khi mua.
+- Nội dung được tổng hợp với sự hỗ trợ của công cụ AI từ tài liệu công khai. Giá bán và thông số có thể thay đổi theo thời điểm, hãy luôn kiểm tra lại thông tin chính thức từ nhà bán hàng trước khi đặt mua.
+
+## Liên Hệ
+Góp ý hoặc báo lỗi nội dung: **{email}**
+"""),
+        "contact": ("Liên Hệ", """
+Cảm ơn bạn đã ghé thăm **{site}**! Bạn có thể liên hệ với chúng tôi để góp ý nội dung, đề xuất chủ đề đồ gia dụng hoặc hợp tác minh bạch.
+
+## Email liên hệ
+**{email}**
+"""),
+        "privacy": ("Chính Sách Bảo Mật", """
+Cập nhật lần cuối: {today}
+
+Chính sách này giải thích cách **{site}** xử lý thông tin khi bạn truy cập trang web.
+
+## 1. Thông tin thu thập
+Trang web không yêu cầu đăng ký tài khoản và không thu thập họ tên hay thông tin thanh toán. Tiến độ công cụ tương tác được lưu cục bộ trên trình duyệt của bạn (`localStorage`).
+
+## 2. Cookie & Quảng cáo
+Trang web có thể sử dụng dịch vụ quảng cáo của bên thứ ba như **Google AdSense** dùng cookie để hiển thị quảng cáo phù hợp. Bạn có thể tùy chỉnh tại [Google Ads Settings](https://adssettings.google.com).
+
+## 3. Liên kết tiếp thị & Phân tích
+Một số liên kết là liên kết tiếp thị (Shopee, Lazada...) sử dụng cookie ghi nhận đơn hàng. Chúng tôi có thể dùng Google Analytics để thống kê lưu lượng truy cập ẩn danh.
+
+## 4. Liên hệ
+Mọi thắc mắc về quyền riêng tư: **{email}**
+"""),
+        "terms": ("Điều Khoản Sử Dụng", """
+Cập nhật lần cuối: {today}
+
+Mọi bài viết và công cụ tính toán trên **{site}** chỉ mang tính tham khảo thông tin đời sống chung, không thay thế tư vấn kỹ thuật điện, y tế, pháp lý hay tài chính. Luôn tuân thủ hướng dẫn an toàn từ nhà sản xuất thiết bị.
+
+Liên hệ: **{email}**
+"""),
+        "disclosure": ("Công Bố Tiếp Thị Liên Kết", """
+Để minh bạch với người đọc, **{site}** xin thông báo một số liên kết sản phẩm trong bài viết là liên kết tiếp thị liên kết (Affiliate):
+- Khi bạn mua hàng qua các liên kết này, chúng tôi có thể nhận một khoản hoa hồng nhỏ.
+- **Giá sản phẩm bạn thanh toán hoàn toàn không thay đổi.**
+- Khoản hoa hồng này giúp duy trì trang web và các công cụ miễn phí mà không ảnh hưởng đến tính khách quan của bài viết.
+
+Liên hệ: **{email}**
 """),
     },
 }
@@ -408,9 +613,9 @@ def extract_faqs(md_text):
 
 
 def reading_minutes(text, lang):
-    if lang == "zh-TW":
-        chars = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", text))
-        return max(2, math.ceil(chars / 420))
+    if lang in ("zh-TW", "th"):
+        chars = len(re.findall(r"[\u4e00-\u9fff\u0e00-\u0e7fA-Za-z0-9]", text))
+        return max(2, math.ceil(chars / 450))
     words = len(re.findall(r"\b\w+\b", text))
     return max(2, math.ceil(words / 220))
 
@@ -442,15 +647,124 @@ def protect_email_html(addr, lang):
     user, dom = addr.split("@", 1)
     u64 = base64.b64encode(user.encode("utf-8")).decode("ascii")
     d64 = base64.b64encode(dom.encode("utf-8")).decode("ascii")
-    copy_lbl = "複製信箱" if lang == "zh-TW" else "Copy"
-    copied_lbl = "已複製" if lang == "zh-TW" else "Copied"
+    copy_map = {"zh-TW": ("複製信箱", "已複製"), "en": ("Copy", "Copied"),
+                "id": ("Salin Email", "Tersalin"), "th": ("คัดลอกอีเมล", "คัดลอกแล้ว"),
+                "vi": ("Sao chép", "Đã sao chép")}
+    copy_lbl, copied_lbl = copy_map.get(lang, ("Copy", "Copied"))
     return (f'<span class="email-safe" data-u="{u64}" data-d="{d64}" data-c="{copy_lbl}" data-ok="{copied_lbl}">'
             f'<noscript>{html.escape(user)} [at] {html.escape(dom)}</noscript></span>')
 
 
 # ---------------------------------------------------------------- Interactive Tools HTML
 
+def sea_tools_html(lang, prefix):
+    """東南亞在地化免費互動工具（印尼盾 / 泰銖 / 越南盾電費計算機 + 空氣清淨機 CADR 坪數計算機）。"""
+    spec = {
+        "id": {
+            "h1": "Kalkulator Listrik & Air Purifier Gratis",
+            "sub": "Hitung biaya listrik air fryer low watt, AC, air purifier, serta ukuran CADR kamar kos atau rumah Anda.",
+            "p_title": "Kalkulator Biaya Listrik Peralatan Rumah (Rupiah)",
+            "p_sub": "Cek apakah aman untuk listrik rumah 900VA / 1300VA dan berapa estimasi tagihan listrik PLN per bulan.",
+            "presets": [("650", "Air Fryer Low Watt (~650W)"), ("1200", "Air Fryer Standar (~1200W)"), ("400", "AC 1/2 PK Inverter (~400W)"), ("35", "Air Purifier HEPA (~35W)"), ("45", "Kipas Angin / Air Cooler (~45W)")],
+            "w_lbl": "Daya Listrik (Watt)", "h_lbl": "Pemakaian per Hari (Jam)", "r_lbl": "Tarif Listrik (Rp / kWh)",
+            "rate": "1445", "curr": "Rp ", "mo_lbl": "Estimasi Biaya per Bulan", "yr_lbl": "Estimasi Biaya per Tahun",
+            "c_title": "Kalkulator Ukuran Air Purifier (CADR)",
+            "c_sub": "Masukkan luas kamar (m²) untuk tahu angka CADR minimal agar debu halus & polusi cepat bersih.",
+            "area_lbl": "Luas Ruangan (m²)", "air_lbl": "Kondisi Udara",
+            "air_opts": [("1.0", "Normal (kamar tidur / apartemen)"), ("1.3", "Polusi tinggi / dekat jalan raya / peliharaan")],
+            "cadr_lbl": "Rekomendasi CADR Minimal", "guide_href": f"{prefix}/id/air-fryer-low-watt-buying-guide/",
+            "guide_txt": "📖 Baca: Panduan Memilih Air Fryer Low Watt →",
+        },
+        "th": {
+            "h1": "เครื่องคำนวณค่าไฟและขนาดเครื่องฟอกอากาศฟรี",
+            "sub": "คำนวณค่าไฟหม้อทอดไร้น้ำมัน แอร์ พัดลมพกพา และค่า CADR เครื่องฟอกอากาศ PM2.5 สำหรับห้องคอนโดหรือบ้าน",
+            "p_title": "คำนวณค่าไฟเครื่องใช้ไฟฟ้า (บาท / หน่วย)",
+            "p_sub": "เลือกเครื่องใช้ไฟฟ้าหรือกรอกวัตต์ เพื่อดูค่าไฟต่อเดือนและต่อปีแบบชัดเจน",
+            "presets": [("1400", "หม้อทอดไร้น้ำมัน (~1400W)"), ("600", "แอร์ Inverter (~600W เฉลี่ย)"), ("35", "เครื่องฟอกอากาศ PM2.5 (~35W)"), ("60", "พัดลมไอเย็น / พัดลมตั้งพื้น (~60W)"), ("180", "เครื่องดูดความชื้น (~180W)")],
+            "w_lbl": "กำลังไฟ (วัตต์ W)", "h_lbl": "ใช้งานต่อวัน (ชั่วโมง)", "r_lbl": "ค่าไฟต่อหน่วย (บาท / หน่วย)",
+            "rate": "4.2", "curr": "฿", "mo_lbl": "ค่าไฟโดยประมาณต่อเดือน", "yr_lbl": "ค่าไฟโดยประมาณต่อปี",
+            "c_title": "คำนวณค่า CADR เครื่องฟอกอากาศ PM2.5",
+            "c_sub": "กรอกขนาดห้อง (ตารางเมตร) เพื่อหาค่า CADR ที่กรองฝุ่น PM2.5 ได้ทันใจ",
+            "area_lbl": "ขนาดห้อง (ตารางเมตร)", "air_lbl": "สภาพฝุ่นในพื้นที่",
+            "air_opts": [("1.0", "ทั่วไป (คอนโด / ห้องนอน)"), ("1.35", "ฝุ่น PM2.5 สูงมาก / เลี้ยงสัตว์ / ใกล้ถนนใหญ่")],
+            "cadr_lbl": "ค่า CADR ที่แนะนำขั้นต่ำ", "guide_href": f"{prefix}/th/air-purifier-pm25-buying-guide-thailand/",
+            "guide_txt": "📖 อ่าน: วิธีเลือกเครื่องฟอกอากาศกรองฝุ่น PM2.5 →",
+        },
+        "vi": {
+            "h1": "Công Cụ Tính Tiền Điện & Chọn Máy Lọc Không Khí",
+            "sub": "Tính nhanh tiền điện nồi chiên không dầu, máy lạnh, máy lọc không khí và chỉ số CADR chuẩn cho phòng chung cư.",
+            "p_title": "Máy Tính Tiền Điện Đồ Gia Dụng (VNĐ)",
+            "p_sub": "Ước tính số điện (kWh) và chi phí tiền điện hàng tháng/năm theo giá điện sinh hoạt.",
+            "presets": [("1500", "Nồi chiên không dầu (~1500W)"), ("700", "Máy lạnh Inverter (~700W trung bình)"), ("40", "Máy lọc không khí PM2.5 (~40W)"), ("1000", "Máy làm sữa hạt khi nấu (~1000W)"), ("55", "Quạt điện / Quạt điều hòa (~55W)")],
+            "w_lbl": "Công suất (Watt)", "h_lbl": "Số giờ dùng mỗi ngày", "r_lbl": "Giá điện (VNĐ / kWh)",
+            "rate": "2500", "curr": "", "mo_lbl": "Tiền điện dự kiến mỗi tháng", "yr_lbl": "Tiền điện dự kiến mỗi năm",
+            "c_title": "Tính Chỉ Số CADR Máy Lọc Không Khí PM2.5",
+            "c_sub": "Nhập diện tích phòng (m²) để biết mức CADR tối thiểu giúp lọc sạch bụi mịn nhanh chóng.",
+            "area_lbl": "Diện tích phòng (m²)", "air_lbl": "Mức độ bụi mịn / nhu cầu",
+            "air_opts": [("1.0", "Tiêu chuẩn (phòng ngủ / chung cư)"), ("1.35", "Bụi mịn PM2.5 cao / nuôi thú cưng / mặt đường")],
+            "cadr_lbl": "Chỉ số CADR khuyến nghị tối thiểu", "guide_href": f"{prefix}/vi/may-loc-khong-khi-pm25-guide-vietnam/",
+            "guide_txt": "📖 Đọc: Kinh nghiệm chọn máy lọc không khí PM2.5 →",
+        },
+    }[lang]
+    p_opts = "".join(f'<option value="{w}">{lbl}</option>' for w, lbl in spec["presets"])
+    a_opts = "".join(f'<option value="{v}">{lbl}</option>' for v, lbl in spec["air_opts"])
+    suffix = " đ" if lang == "vi" else ""
+    return f"""
+<section class="hero">
+  <span class="eyebrow">FREE INTERACTIVE APP</span>
+  <h1>{spec['h1']}</h1>
+  <p>{spec['sub']}</p>
+</section>
+<div class="tool-grid">
+  <section class="tool-card" id="power-tool">
+    <div class="tool-head"><span class="tool-icon">💡</span><div><h2>{spec['p_title']}</h2><p class="meta">{spec['p_sub']}</p></div></div>
+    <div class="form-grid">
+      <label>Preset<select id="p-preset">{p_opts}</select></label>
+      <label>{spec['w_lbl']}<input type="number" id="p-watt" min="1" max="5000" step="5" value="{spec['presets'][0][0]}"></label>
+      <label>{spec['h_lbl']}<input type="number" id="p-hours" min="0.2" max="24" step="0.2" value="1"></label>
+      <label>{spec['r_lbl']}<input type="number" id="p-rate" min="0.1" max="10000" step="0.1" value="{spec['rate']}"></label>
+    </div>
+    <div class="result-box" id="p-result"></div>
+    <div class="tool-links"><a href="{spec['guide_href']}">{spec['guide_txt']}</a></div>
+  </section>
+  <section class="tool-card" id="calc-tool">
+    <div class="tool-head"><span class="tool-icon">⚡</span><div><h2>{spec['c_title']}</h2><p class="meta">{spec['c_sub']}</p></div></div>
+    <div class="form-grid">
+      <label>{spec['area_lbl']}<input type="number" id="c-area" min="5" max="150" step="1" value="25"></label>
+      <label>{spec['air_lbl']}<select id="c-air">{a_opts}</select></label>
+    </div>
+    <div class="result-box" id="c-result"></div>
+  </section>
+</div>
+<script>
+(function(){{
+  var pre=document.getElementById('p-preset'), wEl=document.getElementById('p-watt'), hEl=document.getElementById('p-hours'), rEl=document.getElementById('p-rate'), pRes=document.getElementById('p-result');
+  pre.addEventListener('change',function(){{wEl.value=pre.value;calcP();}});
+  function calcP(){{
+    var w=Math.max(1,parseFloat(wEl.value)||500), h=Math.min(24,Math.max(0.1,parseFloat(hEl.value)||1)), r=Math.max(0.1,parseFloat(rEl.value)||1);
+    var dK=w*h/1000, mK=dK*30, mC=Math.round(mK*r), yC=Math.round(dK*365*r);
+    pRes.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>{spec["mo_lbl"]}</span><strong>{spec["curr"]}'+mC.toLocaleString()+'{suffix}</strong><small>'+dK.toFixed(2)+' kWh/day · '+mK.toFixed(1)+' kWh/month</small></div>'+
+      '<div class="res-item"><span>{spec["yr_lbl"]}</span><strong>{spec["curr"]}'+yC.toLocaleString()+'{suffix}</strong><small>~'+(dK*365).toFixed(0)+' kWh/year</small></div></div>';
+  }}
+  [wEl,hEl,rEl].forEach(function(el){{el.addEventListener('input',calcP);el.addEventListener('change',calcP);}});
+  calcP();
+  var aEl=document.getElementById('c-area'), airEl=document.getElementById('c-air'), cRes=document.getElementById('c-result');
+  function calcC(){{
+    var m2=Math.max(5,parseFloat(aEl.value)||25), f=parseFloat(airEl.value)||1;
+    var cadr=Math.ceil(m2*2.8*4.8*f/10)*10;
+    cRes.innerHTML='<div class="res-grid"><div class="res-item"><span>{spec["cadr_lbl"]}</span><strong>'+cadr+'+ m³/h</strong><small>'+m2+' m² · ~4.8 ACH (HEPA H13 recommended)</small></div></div>';
+  }}
+  [aEl,airEl].forEach(function(el){{el.addEventListener('input',calcC);el.addEventListener('change',calcC);}});
+  calcC();
+}})();
+</script>
+"""
+
+
 def tools_page_html(lang, prefix):
+    if lang in ("id", "th", "vi"):
+        return sea_tools_html(lang, prefix)
     if lang == "zh-TW":
         return f"""
 <section class="hero">
@@ -1077,9 +1391,13 @@ self.addEventListener('fetch',e=>{{
                 f'<script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
 
     def lang_switch(lang):
-        labels = {"zh-TW": "繁體中文", "en": "EN"}
-        return "".join(f'<a href="{prefix}/{l}/" hreflang="{l}">{labels.get(l, l)}</a>'
-                       for l in cfg["languages"] if l != lang)
+        labels = {"zh-TW": "繁體中文", "en": "English", "id": "Indonesia", "th": "ภาษาไทย", "vi": "Tiếng Việt"}
+        opts = "".join(
+            f'<option value="{prefix}/{l}/"{" selected" if l == lang else ""}>{labels.get(l, l)}</option>'
+            for l in cfg["languages"]
+        )
+        return (f'<select class="icon-btn" aria-label="Language" '
+                f'onchange="if(this.value)location.href=this.value">{opts}</select>')
 
     def render_page(lang, title, desc, body, rel_path, extra_head="", og_type="website", og_img="", is_article=False, active_nav=""):
         L, U = cfg["languages"][lang], UI[lang]
@@ -1421,7 +1739,17 @@ self.addEventListener('fetch',e=>{{
 <title>{html.escape(def_site)}</title>{canon_root}{alt}
 {head_extras()}
 <link rel="manifest" href="{prefix}/manifest.json">
-<script>var l=(navigator.language||'').toLowerCase();location.replace('{prefix}/'+(l.indexOf('zh')===0||!{json.dumps('en' in cfg['languages'])}?'{default_lang}':'en')+'/');</script>
+<script>
+(function(){{
+  var l=(navigator.language||'').toLowerCase(), langs={json.dumps(list(cfg['languages'].keys()))}, t='{default_lang}';
+  if(l.indexOf('zh')===0&&langs.indexOf('zh-TW')!==-1)t='zh-TW';
+  else if(l.indexOf('id')===0&&langs.indexOf('id')!==-1)t='id';
+  else if(l.indexOf('th')===0&&langs.indexOf('th')!==-1)t='th';
+  else if(l.indexOf('vi')===0&&langs.indexOf('vi')!==-1)t='vi';
+  else if(langs.indexOf('en')!==-1)t='en';
+  location.replace('{prefix}/'+t+'/');
+}})();
+</script>
 </head><body style="font-family:system-ui;text-align:center;padding:60px">{links}</body></html>""")
 
     # 404 page

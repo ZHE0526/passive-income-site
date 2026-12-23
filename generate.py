@@ -26,6 +26,9 @@ CONTENT = ROOT / "content"
 LANG_RULES = {
     "zh-TW": "全文使用台灣繁體中文與台灣慣用語（例如：網路、軟體、品質、影片），金額以新台幣表示。字數約 1800–2600 字。",
     "en": "Write in natural, practical American English. Length about 1100-1700 words.",
+    "id": "Tulis seluruh artikel dalam Bahasa Indonesia yang alami, ramah, dan praktis (cocok untuk pembaca di Indonesia). Gunakan istilah lokal yang wajar (mis. listrik VA/watt, kos/apartemen, Rupiah bila memberi rentang umum). Panjang sekitar 1100–1600 kata.",
+    "th": "เขียนบทความทั้งหมดเป็นภาษาไทยที่เป็นธรรมชาติ อ่านง่าย และใช้งานได้จริง (เหมาะสำหรับผู้อ่านในประเทศไทย เช่น คอนโด ฝุ่น PM2.5 อากาศร้อนชื้น หน่วยตารางเมตรและบาทเมื่อกล่าวถึงช่วงราคาทั่วไป) ความยาวประมาณ 1500–2200 คำ",
+    "vi": "Viết toàn bộ bài viết bằng tiếng Việt tự nhiên, thực tế và dễ hiểu (phù hợp với người đọc ở Việt Nam, đặc biệt căn hộ chung cư, bụi mịn PM2.5, đơn vị m² và VNĐ khi nêu khoảng giá tham khảo). Độ dài khoảng 1200–1800 từ.",
 }
 
 
@@ -37,40 +40,33 @@ def call_gemini(cfg, prompt, temperature=0.7):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         sys.exit("❌ 找不到 GEMINI_API_KEY。請到 https://aistudio.google.com/apikey 免費申請後設定。")
-    models = [cfg.get("gemini_model", "gemini-3.5-flash-lite"),
-              "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-pro"]
-    models = list(dict.fromkeys(m for m in models if m))
+    model = cfg.get("gemini_model", "gemini-3.8-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": temperature},
     }).encode("utf-8")
-    for model in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        req = urllib.request.Request(url, data=body, headers={
-            "Content-Type": "application/json", "x-goog-api-key": key})
-        for attempt in range(4):
-            try:
-                with urllib.request.urlopen(req, timeout=300) as r:
-                    data = json.load(r)
-                parts = data["candidates"][0]["content"]["parts"]
-                return "".join(p.get("text", "") for p in parts)
-            except urllib.error.HTTPError as e:
-                msg = e.read().decode("utf-8", "ignore")
-                if e.code == 404:
-                    print(f"  ⏭️ 模型 {model} 不可用，換下一個…")
-                    break
-                if e.code in (429, 500, 502, 503) and attempt < 3:
-                    wait = 30 * (attempt + 1)
-                    print(f"  ⏳ API 忙碌（{e.code}），{wait} 秒後重試…")
-                    time.sleep(wait)
-                    continue
-                sys.exit(f"❌ Gemini API 錯誤 {e.code}: {msg[:600]}")
-            except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as e:
-                if attempt < 3:
-                    time.sleep(15)
-                    continue
-                sys.exit(f"❌ 連線或回應格式錯誤：{e}")
-    sys.exit("❌ 所有 Gemini 模型皆不可用，請檢查模型名與 API Key。")
+    req = urllib.request.Request(url, data=body, headers={
+        "Content-Type": "application/json", "x-goog-api-key": key})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.load(r)
+            parts = data["candidates"][0]["content"]["parts"]
+            return "".join(p.get("text", "") for p in parts)
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode("utf-8", "ignore")
+            if e.code in (429, 500, 502, 503) and attempt < 3:
+                wait = 30 * (attempt + 1)
+                print(f"  ⏳ API 忙碌（{e.code}），{wait} 秒後重試…")
+                time.sleep(wait)
+                continue
+            sys.exit(f"❌ Gemini API 錯誤 {e.code}: {msg[:600]}")
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as e:
+            if attempt < 3:
+                time.sleep(15)
+                continue
+            sys.exit(f"❌ 連線或回應格式錯誤：{e}")
 
 
 def read_lines(path):
