@@ -119,23 +119,37 @@
     },
     {
       "id": "example-airfryer-id",
-      "name": "(Contoh) Air Fryer Low Watt 4L",
-      "url": "",
-      "note": "Cocok untuk listrik rumah 900VA–1300VA (masukkan link Shopee/Tokopedia Affiliate)",
+      "name": "Xiaomi Official Store Indonesia (Air Fryer & Air Purifier)",
+      "url": "https://onelink.one/s/FdcoC",
+      "note": "Cek pilihan Smart Air Fryer, Air Purifier HEPA, dan vacuum resmi bergaransi Indonesia",
+      "langs": ["id"]
+    },
+    {
+      "id": "bhinneka-id",
+      "name": "Bhinneka Indonesia — Elektronik & Peralatan Rumah",
+      "url": "https://linkgo.one/s/jfKky",
+      "note": "Bandingkan spesifikasi dan harga resmi peralatan dapur serta elektronik rumah tangga",
       "langs": ["id"]
     },
     {
       "id": "example-purifier-th",
-      "name": "(ตัวอย่าง) เครื่องฟอกอากาศ HEPA กรองฝุ่น PM2.5",
-      "url": "",
-      "note": "เหมาะสำหรับห้องนอนคอนโด 20–35 ตร.ม. (ใส่ลิงก์ Shopee/Lazada Affiliate)",
+      "name": "Shopee Mall ประเทศไทย — เครื่องใช้ไฟฟ้าและของใช้ในบ้าน",
+      "url": "https://onelink.one/s/zp58l",
+      "note": "เช็กราคาเครื่องฟอกอากาศ PM2.5 หม้อทอดไร้น้ำมัน และพัดลมพกพาจากร้าน Official",
+      "langs": ["th"]
+    },
+    {
+      "id": "lazada-th",
+      "name": "Lazada ประเทศไทย — รวมโปรเครื่องใช้ไฟฟ้าและของแต่งคอนโด",
+      "url": "https://linkgo.one/s/PEUjy",
+      "note": "เปรียบเทียบราคาเครื่องฟอกอากาศ หม้อทอดไร้น้ำมัน และอุปกรณ์จัดระเบียบบ้าน",
       "langs": ["th"]
     },
     {
       "id": "example-airfryer-vi",
-      "name": "(Mẫu) Nồi Chiên Không Dầu 5L Chống Dính",
-      "url": "",
-      "note": "Phù hợp gia đình 2–4 người ở chung cư (thêm link Shopee/Lazada Affiliate)",
+      "name": "Shopee Mall Việt Nam — Đồ Gia Dụng & Thiết Bị Nhà Cửa",
+      "url": "https://afflink.one/s/Xi56j",
+      "note": "Tham khảo nồi chiên không dầu, máy lọc không khí PM2.5 và robot hút bụi chính hãng",
       "langs": ["vi"]
     }
   ]
