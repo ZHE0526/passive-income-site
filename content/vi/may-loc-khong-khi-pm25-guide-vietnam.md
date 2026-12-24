@@ -20,6 +20,8 @@ topic: "kinh nghiệm chọn máy lọc không khí lọc bụi mịn PM2.5 cho 
 
 > Muốn tính nhanh CADR và tiền điện chạy máy lọc mỗi tháng? Dùng ngay [Công Cụ Tính CADR & Tiền Điện Miễn Phí](/vi/tools/).
 
+[[aff:example-airfryer-vi]]
+
 ## 2. Cấu Tạo 3 Lớp Màng Lọc Nên Có
 
 - **Màng lọc thô (Pre-Filter)**: Giữ tóc, lông thú cưng và bụi vải lớn; có thể hút bụi hoặc lau định kỳ 2–4 tuần/lần để kéo dài tuổi thọ lõi chính.
