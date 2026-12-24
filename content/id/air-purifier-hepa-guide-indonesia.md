@@ -20,6 +20,10 @@ Memilih air purifier tidak cukup hanya melihat desain estetik atau klaim "ion ne
 
 > Hitung angka CADR tepat untuk kamar Anda di [Kalkulator Ukuran Air Purifier](/id/tools/).
 
+[[aff:example-airfryer-id]]
+
+[[aff:bhinneka-id]]
+
 ## 2. Pahami Jenis Filter yang Wajib Ada
 
 - **Pre-Filter**: Menangkap rambut, bulu hewan, dan debu besar (bisa divakum atau dilap rutin agar filter utama lebih awet).

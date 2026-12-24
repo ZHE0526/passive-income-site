@@ -22,6 +22,8 @@ Sebelum checkout di marketplace, cocokkan dulu daya maksimal listrik rumah atau 
 
 [[aff:example-airfryer-id]]
 
+[[aff:bhinneka-id]]
+
 ## 6 Hal Penting yang Wajib Dicek Sebelum Membeli
 
 1. **Kapasitas sesuai jumlah penghuni**:
