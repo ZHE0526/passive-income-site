@@ -36,37 +36,60 @@ def load_cfg():
     return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 
 
+FALLBACK_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+]
+
+
 def call_gemini(cfg, prompt, temperature=0.7):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         sys.exit("❌ 找不到 GEMINI_API_KEY。請到 https://aistudio.google.com/apikey 免費申請後設定。")
-    model = cfg.get("gemini_model", "gemini-3.8-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    primary = cfg.get("gemini_model", "gemini-3.8-flash")
+    models = [primary] + [m for m in FALLBACK_MODELS if m != primary]
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": temperature},
     }).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers={
-        "Content-Type": "application/json", "x-goog-api-key": key})
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                data = json.load(r)
-            parts = data["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts)
-        except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "ignore")
-            if e.code in (429, 500, 502, 503) and attempt < 3:
-                wait = 30 * (attempt + 1)
-                print(f"  ⏳ API 忙碌（{e.code}），{wait} 秒後重試…")
-                time.sleep(wait)
-                continue
-            sys.exit(f"❌ Gemini API 錯誤 {e.code}: {msg[:600]}")
-        except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as e:
-            if attempt < 3:
-                time.sleep(15)
-                continue
-            sys.exit(f"❌ 連線或回應格式錯誤：{e}")
+    last_err = None
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        req = urllib.request.Request(url, data=body, headers={
+            "Content-Type": "application/json", "x-goog-api-key": key})
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    data = json.load(r)
+                parts = data["candidates"][0]["content"]["parts"]
+                if model != primary:
+                    print(f"  🔄 已自動改用備援模型 {model} 完成生成")
+                return "".join(p.get("text", "") for p in parts)
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode("utf-8", "ignore")
+                last_err = f"{model} HTTP {e.code}: {msg[:300]}"
+                if e.code in (429, 500, 502, 503, 504):
+                    if attempt < 2:
+                        wait = 15 * (attempt + 1)
+                        print(f"  ⏳ {model} 忙碌（{e.code}），{wait} 秒後重試…")
+                        time.sleep(wait)
+                        continue
+                    print(f"  ⚠️ {model} 持續忙碌（{e.code}），切換下一個備援模型…")
+                    break
+                if e.code == 404:
+                    print(f"  ⚠️ {model} 不可用（404），切換下一個備援模型…")
+                    break
+                raise RuntimeError(f"Gemini API 錯誤 {last_err}")
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError) as e:
+                last_err = f"{model}: {e}"
+                if attempt < 2:
+                    time.sleep(10)
+                    continue
+                print(f"  ⚠️ {model} 連線異常，切換下一個備援模型…")
+                break
+    raise RuntimeError(f"所有 Gemini 模型皆失敗：{last_err}")
 
 
 def read_lines(path):
@@ -199,18 +222,26 @@ def main():
     ap.add_argument("--lang", choices=list(cfg["languages"]), default=None)
     args = ap.parse_args()
     langs = [args.lang] if args.lang else list(cfg["languages"])
+    created = 0
     for lang in langs:
         for _ in range(args.count):
-            topic = next_topic(lang)
-            if topic is None:
-                refill_topics(cfg, lang)
+            try:
                 topic = next_topic(lang)
-            if topic is None:
-                print(f"  ⚠️ [{lang}] 沒有可用題目")
-                break
-            print(f"✍️  [{lang}] 撰寫中：{topic}")
-            write_article(cfg, lang, topic)
+                if topic is None:
+                    refill_topics(cfg, lang)
+                    topic = next_topic(lang)
+                if topic is None:
+                    print(f"  ⚠️ [{lang}] 沒有可用題目")
+                    break
+                print(f"✍️  [{lang}] 撰寫中：{topic}")
+                if write_article(cfg, lang, topic):
+                    created += 1
+            except Exception as exc:
+                print(f"  ⚠️ [{lang}] 本篇失敗已略過，繼續其他語系：{exc}")
             time.sleep(5)
+    print(f"✅ 本次共成功生成 {created} 篇草稿")
+    if created == 0:
+        sys.exit("❌ 本次未能生成任何文章")
 
 
 if __name__ == "__main__":
