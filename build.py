@@ -620,6 +620,14 @@ def reading_minutes(text, lang):
     return max(2, math.ceil(words / 220))
 
 
+def aff_card_html(a, lang):
+    return (f'<div class="aff"><div class="aff-info"><span class="aff-badge">PICK</span>'
+            f'<strong>{html.escape(a["name"])}</strong>'
+            f'<small>{html.escape(a.get("note", ""))}</small></div>'
+            f'<a class="btn" href="{html.escape(a["url"])}" rel="sponsored nofollow noopener" target="_blank">'
+            f'{UI[lang]["buy"]}</a></div>')
+
+
 def apply_affiliates(body_html, lang, affs):
     used = False
 
@@ -629,15 +637,36 @@ def apply_affiliates(body_html, lang, affs):
         if not a:
             return ""
         used = True
-        return (f'<div class="aff"><div class="aff-info"><span class="aff-badge">PICK</span>'
-                f'<strong>{html.escape(a["name"])}</strong>'
-                f'<small>{html.escape(a.get("note", ""))}</small></div>'
-                f'<a class="btn" href="{html.escape(a["url"])}" rel="sponsored nofollow noopener" target="_blank">'
-                f'{UI[lang]["buy"]}</a></div>')
+        return aff_card_html(a, lang)
 
     body_html = re.sub(r"<p>\s*\[\[aff:([\w\-]+)\]\]\s*</p>", box, body_html)
     body_html = re.sub(r"\[\[aff:([\w\-]+)\]\]", box, body_html)
     return body_html, used
+
+
+def pick_auto_affiliates(cfg, lang, category, limit=2):
+    """挑選符合該語系與分類的已啟用分潤通路（未手動放標記的文章與工具頁自動補上）。"""
+    cands = [a for a in cfg.get("affiliates", []) if a.get("url") and lang in a.get("langs", [])]
+    if not cands:
+        return []
+    matched = [a for a in cands if category in a.get("cats", [])]
+    fallback = [a for a in cands if a not in matched]
+    return (matched + fallback)[:limit]
+
+
+def auto_aff_section_html(cfg, lang, category, limit=2):
+    picks = pick_auto_affiliates(cfg, lang, category, limit)
+    if not picks:
+        return "", False
+    titles = {
+        "zh-TW": "精選購物與比價通路",
+        "en": "Recommended Retailers",
+        "id": "Rekomendasi Toko Resmi & Cek Harga",
+        "th": "ร้านค้าแนะนำสำหรับเช็กราคา",
+        "vi": "Gợi Ý Nơi Mua Chính Hãng",
+    }
+    cards = "".join(aff_card_html(a, lang) for a in picks)
+    return f'<section class="auto-aff"><h3>{titles.get(lang, "Recommended")}</h3>{cards}</section>', True
 
 
 def protect_email_html(addr, lang):
@@ -658,11 +687,17 @@ def protect_email_html(addr, lang):
 # ---------------------------------------------------------------- Interactive Tools HTML
 
 def sea_tools_html(lang, prefix):
-    """東南亞在地化免費互動工具（印尼盾 / 泰銖 / 越南盾電費計算機 + 空氣清淨機 CADR 坪數計算機）。"""
+    """東南亞在地化 4 合 1 免費工具（冷氣 PK/BTU + 氣炸鍋換算 + 電費試算 + PM2.5 CADR）。"""
     spec = {
         "id": {
-            "h1": "Kalkulator Listrik & Air Purifier Gratis",
-            "sub": "Hitung biaya listrik air fryer low watt, AC, air purifier, serta ukuran CADR kamar kos atau rumah Anda.",
+            "h1": "4 Alat Rumah Tangga Gratis (AC, Air Fryer, Listrik & CADR)",
+            "sub": "Hitung kebutuhan PK AC, konversi waktu air fryer, biaya listrik PLN (Rupiah), dan ukuran CADR air purifier.",
+            "ac_title": "Kalkulator Ukuran PK AC Ruangan",
+            "ac_sub": "Hitung kebutuhan PK AC yang pas agar kamar cepat dingin dan listrik tidak boros.",
+            "ac_unit": "PK",
+            "af_title": "Konverter Oven ke Air Fryer & Panduan Cepat",
+            "af_sub": "Ubah resep oven biasa ke suhu & waktu air fryer secara otomatis.",
+            "af_foods": [("Ayam fillet / dada", "180°C · 14–16 mnt"), ("Kentang goreng beku", "190°C · 12–15 mnt"), ("Tahu / Tempe", "185°C · 12–14 mnt"), ("Ikan salmon / kembung", "180°C · 10–12 mnt"), ("Roti panggang", "170°C · 4–5 mnt")],
             "p_title": "Kalkulator Biaya Listrik Peralatan Rumah (Rupiah)",
             "p_sub": "Cek apakah aman untuk listrik rumah 900VA / 1300VA dan berapa estimasi tagihan listrik PLN per bulan.",
             "presets": [("650", "Air Fryer Low Watt (~650W)"), ("1200", "Air Fryer Standar (~1200W)"), ("400", "AC 1/2 PK Inverter (~400W)"), ("35", "Air Purifier HEPA (~35W)"), ("45", "Kipas Angin / Air Cooler (~45W)")],
@@ -672,12 +707,21 @@ def sea_tools_html(lang, prefix):
             "c_sub": "Masukkan luas kamar (m²) untuk tahu angka CADR minimal agar debu halus & polusi cepat bersih.",
             "area_lbl": "Luas Ruangan (m²)", "air_lbl": "Kondisi Udara",
             "air_opts": [("1.0", "Normal (kamar tidur / apartemen)"), ("1.3", "Polusi tinggi / dekat jalan raya / peliharaan")],
+            "sun_lbl": "Paparan Panas Matahari",
+            "sun_opts": [("1.0", "Teduh / normal"), ("1.15", "Kena matahari sore / lantai paling atas")],
             "cadr_lbl": "Rekomendasi CADR Minimal", "guide_href": f"{prefix}/id/air-fryer-low-watt-buying-guide/",
             "guide_txt": "📖 Baca: Panduan Memilih Air Fryer Low Watt →",
+            "af_temp": "Suhu Oven (°C)", "af_min": "Waktu Oven (menit)", "af_out": "Saran Air Fryer",
         },
         "th": {
-            "h1": "เครื่องคำนวณค่าไฟและขนาดเครื่องฟอกอากาศฟรี",
-            "sub": "คำนวณค่าไฟหม้อทอดไร้น้ำมัน แอร์ พัดลมพกพา และค่า CADR เครื่องฟอกอากาศ PM2.5 สำหรับห้องคอนโดหรือบ้าน",
+            "h1": "4 เครื่องมือคำนวณสำหรับบ้านและคอนโดฟรี",
+            "sub": "คำนวณขนาด BTU แอร์, แปลงเวลาหม้อทอดไร้น้ำมัน, คำนวณค่าไฟเป็นบาท และค่า CADR กรองฝุ่น PM2.5",
+            "ac_title": "เครื่องคำนวณขนาด BTU แอร์ตามขนาดห้อง",
+            "ac_sub": "เลือกขนาด BTU แอร์ให้พอดีห้อง โดนแดดบ่ายหรืออยู่ชั้นบนสุดก็คำนวณเผื่อให้ครบ",
+            "ac_unit": "BTU",
+            "af_title": "แปลงเวลาเตาอบเป็นหม้อทอดไร้น้ำมัน + ตารางอาหารยอดฮิต",
+            "af_sub": "แปลงอุณหภูมิและเวลาจากสูตรเตาอบเป็นหม้อทอดไร้น้ำมันได้ทันที",
+            "af_foods": [("อกไก่ / สันในไก่", "180°C · 14–16 นาที"), ("เฟรนช์ฟรายส์แช่แข็ง", "190°C · 12–15 นาที"), ("หมูกรอบ (อบรอบสุดท้าย)", "200°C · 12–15 นาที"), ("แซลมอน", "180°C · 10–12 นาที"), ("ขนมปังปิ้ง", "170°C · 4–5 นาที")],
             "p_title": "คำนวณค่าไฟเครื่องใช้ไฟฟ้า (บาท / หน่วย)",
             "p_sub": "เลือกเครื่องใช้ไฟฟ้าหรือกรอกวัตต์ เพื่อดูค่าไฟต่อเดือนและต่อปีแบบชัดเจน",
             "presets": [("1400", "หม้อทอดไร้น้ำมัน (~1400W)"), ("600", "แอร์ Inverter (~600W เฉลี่ย)"), ("35", "เครื่องฟอกอากาศ PM2.5 (~35W)"), ("60", "พัดลมไอเย็น / พัดลมตั้งพื้น (~60W)"), ("180", "เครื่องดูดความชื้น (~180W)")],
@@ -687,12 +731,21 @@ def sea_tools_html(lang, prefix):
             "c_sub": "กรอกขนาดห้อง (ตารางเมตร) เพื่อหาค่า CADR ที่กรองฝุ่น PM2.5 ได้ทันใจ",
             "area_lbl": "ขนาดห้อง (ตารางเมตร)", "air_lbl": "สภาพฝุ่นในพื้นที่",
             "air_opts": [("1.0", "ทั่วไป (คอนโด / ห้องนอน)"), ("1.35", "ฝุ่น PM2.5 สูงมาก / เลี้ยงสัตว์ / ใกล้ถนนใหญ่")],
+            "sun_lbl": "ความร้อน / แสงแดด",
+            "sun_opts": [("1.0", "ห้องนอน / ไม่โดนแดดจัด"), ("1.18", "ห้องโดนแดดบ่าย / ห้องนั่งเล่น / ชั้นบนสุด")],
             "cadr_lbl": "ค่า CADR ที่แนะนำขั้นต่ำ", "guide_href": f"{prefix}/th/air-purifier-pm25-buying-guide-thailand/",
             "guide_txt": "📖 อ่าน: วิธีเลือกเครื่องฟอกอากาศกรองฝุ่น PM2.5 →",
+            "af_temp": "อุณหภูมิเตาอบ (°C)", "af_min": "เวลาเตาอบ (นาที)", "af_out": "ค่าที่แนะนำสำหรับหม้อทอดฯ",
         },
         "vi": {
-            "h1": "Công Cụ Tính Tiền Điện & Chọn Máy Lọc Không Khí",
-            "sub": "Tính nhanh tiền điện nồi chiên không dầu, máy lạnh, máy lọc không khí và chỉ số CADR chuẩn cho phòng chung cư.",
+            "h1": "4 Công Cụ Gia Đình Miễn Phí (Máy Lạnh, Nồi Chiên, Tiền Điện & CADR)",
+            "sub": "Tính nhanh công suất BTU/HP máy lạnh, quy đổi nhiệt độ nồi chiên không dầu, tiền điện VNĐ và chỉ số CADR bụi mịn.",
+            "ac_title": "Tính Công Suất Máy Lạnh (BTU / HP) Theo Diện Tích",
+            "ac_sub": "Chọn đúng công suất máy lạnh cho phòng ngủ hay phòng khách chung cư để làm mát nhanh và tiết kiệm điện.",
+            "ac_unit": "BTU",
+            "af_title": "Quy Đổi Lò Nướng Sang Nồi Chiên Không Dầu & Bảng Nhiệt Độ",
+            "af_sub": "Tự động quy đổi nhiệt độ và thời gian cho nồi chiên không dầu.",
+            "af_foods": [("Ức gà / đùi gà", "180°C · 15–18 phút"), ("Khoai tây chiên đông lạnh", "190°C · 12–15 phút"), ("Thịt ba chỉ quay giòn bì", "180°C 20p → 200°C 10p"), ("Cá hồi áp chảo", "180°C · 10–12 phút"), ("Khoai lang nướng", "190°C · 25–30 phút")],
             "p_title": "Máy Tính Tiền Điện Đồ Gia Dụng (VNĐ)",
             "p_sub": "Ước tính số điện (kWh) và chi phí tiền điện hàng tháng/năm theo giá điện sinh hoạt.",
             "presets": [("1500", "Nồi chiên không dầu (~1500W)"), ("700", "Máy lạnh Inverter (~700W trung bình)"), ("40", "Máy lọc không khí PM2.5 (~40W)"), ("1000", "Máy làm sữa hạt khi nấu (~1000W)"), ("55", "Quạt điện / Quạt điều hòa (~55W)")],
@@ -702,20 +755,50 @@ def sea_tools_html(lang, prefix):
             "c_sub": "Nhập diện tích phòng (m²) để biết mức CADR tối thiểu giúp lọc sạch bụi mịn nhanh chóng.",
             "area_lbl": "Diện tích phòng (m²)", "air_lbl": "Mức độ bụi mịn / nhu cầu",
             "air_opts": [("1.0", "Tiêu chuẩn (phòng ngủ / chung cư)"), ("1.35", "Bụi mịn PM2.5 cao / nuôi thú cưng / mặt đường")],
+            "sun_lbl": "Hướng nắng / nhiệt độ phòng",
+            "sun_opts": [("1.0", "Phòng ngủ / ít nắng gắt"), ("1.18", "Hướng Tây nắng chiều / tầng áp mái / thông bếp")],
             "cadr_lbl": "Chỉ số CADR khuyến nghị tối thiểu", "guide_href": f"{prefix}/vi/may-loc-khong-khi-pm25-guide-vietnam/",
             "guide_txt": "📖 Đọc: Kinh nghiệm chọn máy lọc không khí PM2.5 →",
+            "af_temp": "Nhiệt độ lò nướng (°C)", "af_min": "Thời gian lò (phút)", "af_out": "Gợi ý nồi chiên không dầu",
         },
     }[lang]
     p_opts = "".join(f'<option value="{w}">{lbl}</option>' for w, lbl in spec["presets"])
     a_opts = "".join(f'<option value="{v}">{lbl}</option>' for v, lbl in spec["air_opts"])
+    s_opts = "".join(f'<option value="{v}">{lbl}</option>' for v, lbl in spec["sun_opts"])
+    af_rows = "".join(f"<tr><td>{f}</td><td><strong>{v}</strong></td></tr>" for f, v in spec["af_foods"])
     suffix = " đ" if lang == "vi" else ""
     return f"""
 <section class="hero">
-  <span class="eyebrow">FREE INTERACTIVE APP</span>
+  <span class="eyebrow">FREE INTERACTIVE TOOLS</span>
   <h1>{spec['h1']}</h1>
   <p>{spec['sub']}</p>
+  <div class="pills" style="margin-top:12px">
+    <a class="pill" style="text-decoration:none" href="#ac-tool">❄️ AC ({spec['ac_unit']})</a>
+    <a class="pill" style="text-decoration:none" href="#airfryer-tool">🍟 Air Fryer</a>
+    <a class="pill" style="text-decoration:none" href="#power-tool">💡 Electricity</a>
+    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ PM2.5 CADR</a>
+  </div>
 </section>
 <div class="tool-grid">
+  <section class="tool-card" id="ac-tool">
+    <div class="tool-head"><span class="tool-icon">❄️</span><div><h2>{spec['ac_title']}</h2><p class="meta">{spec['ac_sub']}</p></div></div>
+    <div class="form-grid">
+      <label>{spec['area_lbl']}<input type="number" id="ac-area" min="6" max="120" step="1" value="18"></label>
+      <label>{spec['sun_lbl']}<select id="ac-sun">{s_opts}</select></label>
+    </div>
+    <div class="result-box" id="ac-result"></div>
+  </section>
+
+  <section class="tool-card" id="airfryer-tool">
+    <div class="tool-head"><span class="tool-icon">🍟</span><div><h2>{spec['af_title']}</h2><p class="meta">{spec['af_sub']}</p></div></div>
+    <div class="form-grid">
+      <label>{spec['af_temp']}<input type="number" id="af-t" min="100" max="250" step="5" value="200"></label>
+      <label>{spec['af_min']}<input type="number" id="af-m" min="2" max="120" step="1" value="20"></label>
+    </div>
+    <div class="result-box" id="af-result"></div>
+    <div class="table-wrap" style="margin-top:14px"><table><tbody>{af_rows}</tbody></table></div>
+  </section>
+
   <section class="tool-card" id="power-tool">
     <div class="tool-head"><span class="tool-icon">💡</span><div><h2>{spec['p_title']}</h2><p class="meta">{spec['p_sub']}</p></div></div>
     <div class="form-grid">
@@ -727,6 +810,7 @@ def sea_tools_html(lang, prefix):
     <div class="result-box" id="p-result"></div>
     <div class="tool-links"><a href="{spec['guide_href']}">{spec['guide_txt']}</a></div>
   </section>
+
   <section class="tool-card" id="calc-tool">
     <div class="tool-head"><span class="tool-icon">⚡</span><div><h2>{spec['c_title']}</h2><p class="meta">{spec['c_sub']}</p></div></div>
     <div class="form-grid">
@@ -738,6 +822,27 @@ def sea_tools_html(lang, prefix):
 </div>
 <script>
 (function(){{
+  var acA=document.getElementById('ac-area'), acS=document.getElementById('ac-sun'), acR=document.getElementById('ac-result');
+  function calcAC(){{
+    var m2=Math.max(6,parseFloat(acA.value)||18), s=parseFloat(acS.value)||1;
+    var btu=Math.ceil(m2*750*s/1000)*1000;
+    var pk=btu<=5500?'1/2 PK':btu<=7500?'3/4 PK':btu<=10000?'1 PK':btu<=13500?'1.5 PK':btu<=19000?'2 PK':'2.5+ PK';
+    var hp=btu<=9500?'1 HP':btu<=13000?'1.5 HP':btu<=19000?'2 HP':'2.5+ HP';
+    var main='{lang}'==='id'?pk+' (~'+btu.toLocaleString()+' BTU)':btu.toLocaleString()+' BTU ('+hp+')';
+    acR.innerHTML='<div class="res-grid"><div class="res-item"><span>Recommended AC Capacity</span><strong>'+main+'</strong><small>'+m2+' m² · Inverter recommended for lower electricity bills</small></div></div>';
+  }}
+  [acA,acS].forEach(function(el){{el.addEventListener('input',calcAC);el.addEventListener('change',calcAC);}});
+  calcAC();
+
+  var afT=document.getElementById('af-t'), afM=document.getElementById('af-m'), afR=document.getElementById('af-result');
+  function calcAF(){{
+    var t=Math.max(100,parseFloat(afT.value)||200), m=Math.max(2,parseFloat(afM.value)||20);
+    var nt=Math.max(80,Math.round((t-15)/5)*5), nm=Math.max(2,Math.round(m*0.8));
+    afR.innerHTML='<div class="res-grid"><div class="res-item"><span>{spec["af_out"]}</span><strong>'+nt+'°C · '+nm+' min</strong><small>Rule of thumb: −15°C to −20°C and ~20% less time than a conventional oven</small></div></div>';
+  }}
+  [afT,afM].forEach(function(el){{el.addEventListener('input',calcAF);el.addEventListener('change',calcAF);}});
+  calcAF();
+
   var pre=document.getElementById('p-preset'), wEl=document.getElementById('p-watt'), hEl=document.getElementById('p-hours'), rEl=document.getElementById('p-rate'), pRes=document.getElementById('p-result');
   pre.addEventListener('change',function(){{wEl.value=pre.value;calcP();}});
   function calcP(){{
@@ -768,18 +873,51 @@ def tools_page_html(lang, prefix):
     if lang == "zh-TW":
         return f"""
 <section class="hero">
-  <span class="eyebrow">FREE INTERACTIVE APP</span>
-  <h1>免費居家實用工具（4 合 1）</h1>
-  <p>無需註冊、資料只留在你的裝置。支援手機「加到主畫面」當成免費 App 使用。</p>
+  <span class="eyebrow">FREE INTERACTIVE TOOLS</span>
+  <h1>免費居家實用工具箱（8 合 1）</h1>
+  <p>無需註冊、資料只留在你的裝置。涵蓋冷氣／除濕機規格、氣炸鍋換算、租屋抄表電費與家電保養提醒。</p>
   <div class="pills" style="margin-top:12px">
-    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ 除濕機／清淨機計算機</a>
-    <a class="pill" style="text-decoration:none" href="#power-tool">💡 家電電費試算器</a>
-    <a class="pill" style="text-decoration:none" href="#declutter-tool">✅ 30 天斷捨離打卡</a>
-    <a class="pill" style="text-decoration:none" href="#moving-tool">📦 租屋搬家打包清單</a>
+    <a class="pill" style="text-decoration:none" href="#ac-tool">❄️ 冷氣坪數噸數</a>
+    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ 除濕機／清淨機</a>
+    <a class="pill" style="text-decoration:none" href="#airfryer-tool">🍟 氣炸鍋換算</a>
+    <a class="pill" style="text-decoration:none" href="#power-tool">💡 家電電費試算</a>
+    <a class="pill" style="text-decoration:none" href="#meter-tool">🧾 租屋抄表電費</a>
+    <a class="pill" style="text-decoration:none" href="#maint-tool">🗓️ 濾網保養提醒</a>
+    <a class="pill" style="text-decoration:none" href="#declutter-tool">✅ 30 天斷捨離</a>
+    <a class="pill" style="text-decoration:none" href="#moving-tool">📦 搬家點交清單</a>
   </div>
 </section>
 
 <div class="tool-grid">
+  <section class="tool-card" id="ac-tool">
+    <div class="tool-head">
+      <span class="tool-icon">❄️</span>
+      <div>
+        <h2>冷氣坪數 &amp; 冷凍噸數計算機（含西曬／頂樓）</h2>
+        <p class="meta">輸入房間坪數與日照條件，精算建議冷房能力（kW / BTU / 噸數），買冷氣不怕不冷又省電。</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>房間大小（坪）<input type="number" id="ac-ping" min="2" max="40" step="0.5" value="6"></label>
+      <label>日照與樓層條件
+        <select id="ac-env">
+          <option value="1.0" selected>一般室內（無西曬、非頂樓）</option>
+          <option value="1.15">西曬／大面積落地窗</option>
+          <option value="1.25">頂樓／鐵皮屋／開放式挑高</option>
+          <option value="1.35">頂樓＋西曬（極熱環境）</option>
+        </select>
+      </label>
+      <label>常駐人數
+        <select id="ac-ppl">
+          <option value="0" selected>1–2 人（一般臥室）</option>
+          <option value="0.4">3–4 人（客廳／家庭）</option>
+          <option value="0.8">5 人以上／常有熱源電腦</option>
+        </select>
+      </label>
+    </div>
+    <div class="result-box" id="ac-result"></div>
+  </section>
+
   <section class="tool-card" id="calc-tool">
     <div class="tool-head">
       <span class="tool-icon">⚡</span>
@@ -846,6 +984,58 @@ def tools_page_html(lang, prefix):
       <a href="{prefix}/zh-TW/dehumidifier-taiwan-buying-guide/">📖 除濕機省電挑選重點 →</a> ·
       <a href="{prefix}/zh-TW/cordless-vacuum-buying-guide/">📖 無線吸塵器選購指南 →</a>
     </div>
+  </section>
+
+  <section class="tool-card" id="airfryer-tool">
+    <div class="tool-head">
+      <span class="tool-icon">🍟</span>
+      <div>
+        <h2>氣炸鍋溫度時間換算器 &amp; 常見食材速查表</h2>
+        <p class="meta">把食譜上的傳統烤箱溫度／時間自動換算成氣炸鍋建議值，並附常用料理參考。</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>原食譜烤箱溫度（°C）<input type="number" id="af-t" min="100" max="250" step="5" value="200"></label>
+      <label>原食譜烤箱時間（分鐘）<input type="number" id="af-m" min="2" max="120" step="1" value="20"></label>
+    </div>
+    <div class="result-box" id="af-result"></div>
+    <div class="table-wrap" style="margin-top:14px"><table>
+      <thead><tr><th>常見食材</th><th>建議溫度／時間（依厚度微調）</th></tr></thead>
+      <tbody>
+        <tr><td>冷凍薯條 / 雞塊</td><td><strong>190°C · 12–15 分鐘</strong>（中途翻面一次）</td></tr>
+        <tr><td>去骨雞腿排 / 雞翅</td><td><strong>180°C 12 分 → 200°C 4 分</strong>（皮朝下先烤再翻面搶酥）</td></tr>
+        <tr><td>鮭魚菲力</td><td><strong>180°C · 10–12 分鐘</strong></td></tr>
+        <tr><td>地瓜（中型）</td><td><strong>190°C · 25–30 分鐘</strong>（先戳洞）</td></tr>
+        <tr><td>厚片吐司 / 可頌回烤</td><td><strong>165°C · 3–5 分鐘</strong></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="tool-card" id="meter-tool">
+    <div class="tool-head">
+      <span class="tool-icon">🧾</span>
+      <div>
+        <h2>租屋抄表電費速算器</h2>
+        <p class="meta">輸入上期與本期獨立電表度數，馬上算出本月電費，並比較跟台電均價（約 3.5 元）的差距。</p>
+      </div>
+    </div>
+    <div class="form-grid">
+      <label>上期電表度數<input type="number" id="mt-prev" min="0" step="1" value="1240"></label>
+      <label>本期電表度數<input type="number" id="mt-curr" min="0" step="1" value="1420"></label>
+      <label>房東每度電價（新台幣）<input type="number" id="mt-rate" min="1" max="15" step="0.1" value="5.0"></label>
+    </div>
+    <div class="result-box" id="mt-result"></div>
+  </section>
+
+  <section class="tool-card" id="maint-tool">
+    <div class="tool-head">
+      <span class="tool-icon">🗓️</span>
+      <div>
+        <h2>居家家電保養 &amp; 濾網更換提醒器</h2>
+        <p class="meta">每次清完點一下「今天已完成」，自動幫你算好下次該清洗或換濾網的日期（存在你的瀏覽器）。</p>
+      </div>
+    </div>
+    <div class="checklist" id="maint-list"></div>
   </section>
 
   <section class="tool-card" id="declutter-tool">
@@ -918,6 +1108,70 @@ def tools_page_html(lang, prefix):
   [wEl,hEl,rEl].forEach(function(el){{el.addEventListener('input',calcPower);el.addEventListener('change',calcPower);}});
   calcPower();
 
+  var acP=document.getElementById('ac-ping'), acE=document.getElementById('ac-env'), acU=document.getElementById('ac-ppl'), acR=document.getElementById('ac-result');
+  function calcAC(){{
+    var p=Math.max(2,parseFloat(acP.value)||6), env=parseFloat(acE.value)||1, ppl=parseFloat(acU.value)||0;
+    var kw=(p*0.58*env+ppl);
+    var btu=Math.ceil(kw*3412/500)*500;
+    var tons=(kw/2.8).toFixed(1);
+    acR.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>建議冷房能力（kW）</span><strong>'+kw.toFixed(1)+' kW 以上</strong><small>約 '+btu.toLocaleString()+' BTU（約 '+tons+' 冷凍噸）</small></div>'+
+      '<div class="res-item"><span>挑選小提醒</span><strong>建議買大不買小</strong><small>變頻冷氣略大一級可更快降溫並轉低頻運轉，更安靜省電</small></div></div>';
+  }}
+  [acP,acE,acU].forEach(function(el){{el.addEventListener('input',calcAC);el.addEventListener('change',calcAC);}});
+  calcAC();
+
+  var afT=document.getElementById('af-t'), afM=document.getElementById('af-m'), afR=document.getElementById('af-result');
+  function calcAF(){{
+    var t=Math.max(100,parseFloat(afT.value)||200), m=Math.max(2,parseFloat(afM.value)||20);
+    var nt=Math.max(80,Math.round((t-15)/5)*5), nm=Math.max(2,Math.round(m*0.8));
+    afR.innerHTML='<div class="res-grid"><div class="res-item"><span>建議氣炸鍋設定</span><strong>'+nt+'°C · 約 '+nm+' 分鐘</strong><small>經驗法則：比烤箱降 15–20°C、時間縮短約 20%，最後 3 分鐘可拉出確認熟度</small></div></div>';
+  }}
+  [afT,afM].forEach(function(el){{el.addEventListener('input',calcAF);el.addEventListener('change',calcAF);}});
+  calcAF();
+
+  var mp=document.getElementById('mt-prev'), mc=document.getElementById('mt-curr'), mr=document.getElementById('mt-rate'), mRes=document.getElementById('mt-result');
+  function calcMt(){{
+    var diff=Math.max(0,(parseFloat(mc.value)||0)-(parseFloat(mp.value)||0));
+    var rate=Math.max(0.5,parseFloat(mr.value)||5), total=Math.round(diff*rate), std=Math.round(diff*3.5), gap=total-std;
+    mRes.innerHTML='<div class="res-grid">'+
+      '<div class="res-item"><span>本期用電與應繳金額</span><strong>NT$ '+total.toLocaleString()+'</strong><small>本期使用 '+diff+' 度 × NT$ '+rate+'/度</small></div>'+
+      '<div class="res-item"><span>與台電參考均價（3.5元）差距</span><strong>'+(gap>=0?'多 NT$ '+gap.toLocaleString():'省 NT$ '+Math.abs(gap).toLocaleString())+'</strong><small>實際台電累進電價依夏月／非夏月帳單為準</small></div></div>';
+  }}
+  [mp,mc,mr].forEach(function(el){{el.addEventListener('input',calcMt);el.addEventListener('change',calcMt);}});
+  calcMt();
+
+  var MKEY='bhl_maint_zh';
+  var mData=JSON.parse(localStorage.getItem(MKEY)||'{{}}');
+  var mItems=[
+    ['ac_filter','冷氣防塵濾網清洗',14],['dehum_filter','除濕機進風濾網清洗',30],
+    ['hepa','空氣清淨機 HEPA 濾網檢查／更換',180],['washer','洗衣機槽清潔（過碳酸鈉）',30],
+    ['bed','床單被套換洗與除蟎',14],['fridge','冰箱過期清查與層板擦拭',60],
+    ['drain','浴室排水孔毛髮與水垢清理',14],['vacuum','無線吸塵器濾網水洗陰乾',30]
+  ];
+  function renderMaint(){{
+    var el=document.getElementById('maint-list'); el.innerHTML='';
+    var now=Date.now();
+    mItems.forEach(function(it){{
+      var id=it[0], name=it[1], days=it[2], last=mData[id];
+      var status='尚未記錄（建議每 '+days+' 天一次）';
+      if(last){{
+        var due=last+days*86400000, left=Math.ceil((due-now)/86400000);
+        var dStr=new Date(due).toISOString().slice(0,10);
+        status=left<=0?'⚠️ 已到期（應於 '+dStr+' 處理）':'✅ 下次：'+dStr+'（還剩 '+left+' 天）';
+      }}
+      var box=document.createElement('div');
+      box.className='chk-item'; box.style.flexDirection='column'; box.style.justifyContent='space-between';
+      box.innerHTML='<div><strong>'+name+'</strong><br><small style="color:var(--muted)">'+status+'</small></div>'+
+        '<button type="button" class="icon-btn" style="margin-top:8px;width:fit-content">✓ 記錄今天已完成</button>';
+      box.querySelector('button').addEventListener('click',function(){{
+        mData[id]=Date.now(); localStorage.setItem(MKEY,JSON.stringify(mData)); renderMaint();
+      }});
+      el.appendChild(box);
+    }});
+  }}
+  renderMaint();
+
   function mountChecklist(key, tasks, listId, countId, pctId, barId, resetId, confirmTxt){{
     var done=JSON.parse(localStorage.getItem(key)||'[]');
     var listEl=document.getElementById(listId);
@@ -977,18 +1231,37 @@ def tools_page_html(lang, prefix):
 """
     return f"""
 <section class="hero">
-  <span class="eyebrow">FREE INTERACTIVE APP</span>
-  <h1>Free Home Tools Suite (4-in-1)</h1>
-  <p>No sign-up needed. Everything runs privately in your browser—and you can install this site to your phone home screen like an app.</p>
+  <span class="eyebrow">FREE INTERACTIVE TOOLS</span>
+  <h1>Free Home Tools Suite (7-in-1)</h1>
+  <p>No sign-up needed. Everything runs privately in your browser—AC BTU sizing, air fryer converter, electricity cost, maintenance reminders, and checklists.</p>
   <div class="pills" style="margin-top:12px">
-    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ Sizing Calculator</a>
+    <a class="pill" style="text-decoration:none" href="#ac-tool">❄️ AC BTU Sizing</a>
+    <a class="pill" style="text-decoration:none" href="#calc-tool">⚡ Dehumidifier/CADR</a>
+    <a class="pill" style="text-decoration:none" href="#airfryer-tool">🍟 Air Fryer Converter</a>
     <a class="pill" style="text-decoration:none" href="#power-tool">💡 Electricity Cost</a>
+    <a class="pill" style="text-decoration:none" href="#maint-tool">🗓️ Maintenance Tracker</a>
     <a class="pill" style="text-decoration:none" href="#declutter-tool">✅ 30-Day Declutter</a>
     <a class="pill" style="text-decoration:none" href="#moving-tool">📦 Moving Checklist</a>
   </div>
 </section>
 
 <div class="tool-grid">
+  <section class="tool-card" id="ac-tool">
+    <div class="tool-head"><span class="tool-icon">❄️</span><div><h2>Air Conditioner BTU Sizing Calculator</h2><p class="meta">Estimate the right window or mini-split AC BTU capacity for your room.</p></div></div>
+    <div class="form-grid">
+      <label>Room Size (sq ft)<input type="number" id="ac-sqft" min="80" max="2000" step="25" value="300"></label>
+      <label>Sun Exposure
+        <select id="ac-sun">
+          <option value="1.0" selected>Average shade</option>
+          <option value="1.1">Heavily sunny / south-west facing (+10%)</option>
+          <option value="0.9">Heavily shaded (-10%)</option>
+        </select>
+      </label>
+      <label>Extra Occupants (over 2 people)<input type="number" id="ac-occ" min="0" max="10" step="1" value="0"></label>
+    </div>
+    <div class="result-box" id="ac-result"></div>
+  </section>
+
   <section class="tool-card" id="calc-tool">
     <div class="tool-head">
       <span class="tool-icon">⚡</span>
@@ -1054,6 +1327,29 @@ def tools_page_html(lang, prefix):
       <a href="{prefix}/en/dehumidifier-size-buying-guide/">📖 Energy-efficient dehumidifier guide →</a> ·
       <a href="{prefix}/en/cordless-vs-corded-vacuum-guide/">📖 Cordless vs. corded vacuum guide →</a>
     </div>
+  </section>
+
+  <section class="tool-card" id="airfryer-tool">
+    <div class="tool-head"><span class="tool-icon">🍟</span><div><h2>Oven-to-Air-Fryer Converter &amp; Cheat Sheet</h2><p class="meta">Instantly convert conventional oven recipes (°F) to air fryer temperature and time.</p></div></div>
+    <div class="form-grid">
+      <label>Oven Temperature (°F)<input type="number" id="af-t" min="200" max="475" step="5" value="400"></label>
+      <label>Oven Time (minutes)<input type="number" id="af-m" min="2" max="120" step="1" value="20"></label>
+    </div>
+    <div class="result-box" id="af-result"></div>
+    <div class="table-wrap" style="margin-top:14px"><table>
+      <thead><tr><th>Everyday Food</th><th>Typical Air Fryer Setting</th></tr></thead>
+      <tbody>
+        <tr><td>Frozen French Fries</td><td><strong>380°F · 12–15 min</strong> (shake halfway)</td></tr>
+        <tr><td>Boneless Chicken Breast</td><td><strong>360°F · 14–16 min</strong></td></tr>
+        <tr><td>Salmon Fillets</td><td><strong>370°F · 9–11 min</strong></td></tr>
+        <tr><td>Roasted Broccoli / Brussels Sprouts</td><td><strong>380°F · 10–12 min</strong></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="tool-card" id="maint-tool">
+    <div class="tool-head"><span class="tool-icon">🗓️</span><div><h2>Home Filter &amp; Appliance Maintenance Tracker</h2><p class="meta">Log when you last cleaned or swapped filters—auto-calculates next due dates privately in your browser.</p></div></div>
+    <div class="checklist" id="maint-list"></div>
   </section>
 
   <section class="tool-card" id="declutter-tool">
@@ -1122,6 +1418,54 @@ def tools_page_html(lang, prefix):
   }}
   [wEl,hEl,rEl].forEach(function(el){{el.addEventListener('input',calcPower);el.addEventListener('change',calcPower);}});
   calcPower();
+
+  var acS=document.getElementById('ac-sqft'), acSun=document.getElementById('ac-sun'), acOcc=document.getElementById('ac-occ'), acR=document.getElementById('ac-result');
+  function calcAC(){{
+    var sq=Math.max(80,parseFloat(acS.value)||300), sun=parseFloat(acSun.value)||1, occ=Math.max(0,parseInt(acOcc.value)||0);
+    var btu=Math.ceil((sq*22*sun+occ*600)/500)*500;
+    acR.innerHTML='<div class="res-grid"><div class="res-item"><span>Recommended AC Capacity</span><strong>'+btu.toLocaleString()+' BTU</strong><small>Based on '+sq+' sq ft (Energy Star inverter unit recommended)</small></div></div>';
+  }}
+  [acS,acSun,acOcc].forEach(function(el){{el.addEventListener('input',calcAC);el.addEventListener('change',calcAC);}});
+  calcAC();
+
+  var afT=document.getElementById('af-t'), afM=document.getElementById('af-m'), afR=document.getElementById('af-result');
+  function calcAF(){{
+    var t=Math.max(200,parseFloat(afT.value)||400), m=Math.max(2,parseFloat(afM.value)||20);
+    var nt=Math.max(175,Math.round((t-25)/5)*5), nm=Math.max(2,Math.round(m*0.8));
+    afR.innerHTML='<div class="res-grid"><div class="res-item"><span>Recommended Air Fryer Setting</span><strong>'+nt+'°F · ~'+nm+' min</strong><small>Standard rule: lower temp by 25°F and reduce cooking time by ~20%</small></div></div>';
+  }}
+  [afT,afM].forEach(function(el){{el.addEventListener('input',calcAF);el.addEventListener('change',calcAF);}});
+  calcAF();
+
+  var MKEY='bhl_maint_en';
+  var mData=JSON.parse(localStorage.getItem(MKEY)||'{{}}');
+  var mItems=[
+    ['hvac','HVAC / AC Air Filter Check',30],['dehum','Dehumidifier Intake Filter Rinse',30],
+    ['hepa','Air Purifier HEPA Replacement',180],['washer','Washer Drum Tub-Clean Cycle',30],
+    ['fridge','Fridge Coils & Deep Clean',90],['vacuum','Cordless Vacuum Filter Wash',30]
+  ];
+  function renderMaint(){{
+    var el=document.getElementById('maint-list'); el.innerHTML='';
+    var now=Date.now();
+    mItems.forEach(function(it){{
+      var id=it[0], name=it[1], days=it[2], last=mData[id];
+      var status='Not logged yet (every '+days+' days)';
+      if(last){{
+        var due=last+days*86400000, left=Math.ceil((due-now)/86400000);
+        var dStr=new Date(due).toISOString().slice(0,10);
+        status=left<=0?'⚠️ Overdue (was due '+dStr+')':'✅ Next due: '+dStr+' ('+left+' days left)';
+      }}
+      var box=document.createElement('div');
+      box.className='chk-item'; box.style.flexDirection='column'; box.style.justifyContent='space-between';
+      box.innerHTML='<div><strong>'+name+'</strong><br><small style="color:var(--muted)">'+status+'</small></div>'+
+        '<button type="button" class="icon-btn" style="margin-top:8px;width:fit-content">✓ Done Today</button>';
+      box.querySelector('button').addEventListener('click',function(){{
+        mData[id]=Date.now(); localStorage.setItem(MKEY,JSON.stringify(mData)); renderMaint();
+      }});
+      el.appendChild(box);
+    }});
+  }}
+  renderMaint();
 
   function mountChecklist(key, tasks, listId, countId, pctId, barId, resetId, confirmTxt){{
     var done=JSON.parse(localStorage.getItem(key)||'[]');
@@ -1630,9 +1974,12 @@ self.addEventListener('fetch',e=>{{
               render_page(lang, U["all"], L["tagline"], arch_body, f"{lang}/archive/", active_nav="archive"))
         sitemap.append((f"{lang}/archive/", today))
 
-        # Interactive Tools page
+        # Interactive Tools page (+ contextual appliance partner recommendations)
+        t_aff, t_used = auto_aff_section_html(cfg, lang, "appliances", limit=2)
+        t_note = f'<p class="note">{U["aff_note"]}</p>' if t_used else ""
         write(f"{lang}/tools/index.html",
-              render_page(lang, U["tools_title"], U["tools_desc"], tools_page_html(lang, prefix),
+              render_page(lang, U["tools_title"], U["tools_desc"],
+                          tools_page_html(lang, prefix) + t_note + t_aff,
                           f"{lang}/tools/", active_nav="tools"))
         sitemap.append((f"{lang}/tools/", today))
 
@@ -1653,6 +2000,14 @@ self.addEventListener('fetch',e=>{{
             full_url = f"{abs_base}/{rel_url}" if abs_base else f"{prefix}/{rel_url}"
             body_html, toc = markdown(p["body"], prefix)
             body_html, used_aff = apply_affiliates(body_html, lang, affs)
+            if not used_aff:
+                auto_box, used_aff = auto_aff_section_html(cfg, lang, p["category"], limit=2)
+                if auto_box:
+                    faq_m = re.search(r'<h2[^>]*>(?:FAQ|常見問題)', body_html, re.I)
+                    if faq_m:
+                        body_html = body_html[:faq_m.start()] + auto_box + body_html[faq_m.start():]
+                    else:
+                        body_html += auto_box
             c = cats.get(p["category"], {})
             cname = f'{c.get("icon","")} {c.get(lang, p["category"])}'.strip()
             cover_rel = f"assets/cat-{p['category']}-{lang}.svg"

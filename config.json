@@ -59,49 +59,56 @@
       "name": "hengstyle 恆隆行官方線上購（Dyson / 居家家電代理）",
       "url": "https://afflink.one/s/l9XTf",
       "note": "台灣原廠代理，可查詢無線吸塵器、空氣清淨機最新機型與活動",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["appliances", "cleaning"]
     },
     {
       "id": "example-dehumidifier",
       "name": "Roommi 臺灣官方商城（小宅除濕機與生活家電）",
       "url": "https://afflink.one/s/L12fC",
       "note": "適合租屋族與小坪數家庭的輕量生活家電與除濕機",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["appliances", "small-spaces"]
     },
     {
       "id": "lg-appliances",
       "name": "LG 臺灣官方線上商城（變頻除濕機 / 吸塵器 / 清淨機）",
       "url": "https://onelink.one/s/voCau",
       "note": "原廠直營，可比較一級能效變頻除濕機、無線吸塵器與空氣清淨機規格",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["appliances"]
     },
     {
       "id": "shcj-storage",
       "name": "SHCJ 生活采家官方商城（廚房／衛浴／居家收納用品）",
       "url": "https://onelink.one/s/w2B3W",
       "note": "不鏽鋼廚房架、浴室免鑽孔收納、衣櫃與玄關整理好物",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["organization", "small-spaces", "cleaning"]
     },
     {
       "id": "acerpure-purifier",
       "name": "Acerpure 宏碁智新官方商城（空氣清淨機／生活家電）",
       "url": "https://onelink.one/s/T3nt8",
       "note": "適合台灣家庭的 HEPA 空氣清淨機、循環扇與廚房家電",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["appliances"]
     },
     {
       "id": "shopee-mall-home",
       "name": "Shopee 蝦皮商城｜居家生活與家電館",
       "url": "https://onelink.one/s/olziF",
       "note": "品牌官方旗艦店集中區，方便比價收納盒、清潔用品與各品牌小家電",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["organization", "small-spaces", "cleaning", "appliances"]
     },
     {
       "id": "rakuten-home",
       "name": "Rakuten 臺灣樂天市場｜居家收納與家電專區",
       "url": "https://afflink.one/s/y4riC",
       "note": "適合採購日系收納好物與小家電，常搭配點數回饋活動",
-      "langs": ["zh-TW"]
+      "langs": ["zh-TW"],
+      "cats": ["organization", "small-spaces"]
     },
     {
       "id": "example-label-maker",

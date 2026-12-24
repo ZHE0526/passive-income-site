@@ -162,6 +162,7 @@ Requirements:
 - No filler or clichés. No "In conclusion". Write like a real expert talking to a friend.
 - NEVER invent statistics, studies, exact prices, quotes, brand claims or product specs.
   If something varies, say so and tell readers what to check.
+- NEVER claim first-hand hands-on testing (never write "實測", "親測", "經過實測", "we tested", "saya coba langsung", etc.). Frame advice as structured buying criteria and practical guides.
 - No medical, legal or financial advice beyond general information.
 - End with a "## FAQ" section (3-5 questions as ### headings with concise answers).
 - Affiliate products you MAY mention ONLY if truly relevant (max 3 markers total).
