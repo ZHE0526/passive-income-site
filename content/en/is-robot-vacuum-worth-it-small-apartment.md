@@ -67,6 +67,10 @@ Because apartment robot vacuums often live in tight spaces, people forget to emp
 
 If you hate the physical task of sweeping and want your apartment to feel perpetually cleaner without spending your precious free time on floor care, a robot vacuum is a worthwhile investment. Just keep your expectations realistic, measure your furniture clearances before buying, and remember that keeping your floors clear of loose clutter is the secret price of admission for automated cleaning.
 
+Comparing Dreame robot vacuums or cordless models? The international store is one place to check current models — confirm shipping, voltage and warranty for your country before ordering. We have not hands-on tested these products.
+
+[[aff:dreame-intl-en]]
+
 ## FAQ
 
 ### Will a robot vacuum damage my apartment baseboards or furniture?
