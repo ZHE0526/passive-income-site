@@ -5,7 +5,6 @@
   "gemini_model": "gemini-3.8-flash",
   "articles_per_run": 1,
   "default_lang": "zh-TW",
-
   "languages": {
     "zh-TW": {
       "site_name": "好生活實驗室",
@@ -38,126 +37,244 @@
       "audience": "gia đình trẻ, dân văn phòng và cư dân chung cư tại Việt Nam muốn chọn đồ gia dụng bền, tiết kiệm điện và gọn gàng"
     }
   },
-
   "categories": {
-    "organization": { "zh-TW": "收納整理", "en": "Organization", "id": "Penataan Rumah", "th": "จัดระเบียบบ้าน", "vi": "Sắp Xếp Nhà Cửa", "color": "#0f766e", "icon": "📦" },
-    "cleaning":     { "zh-TW": "清潔實務", "en": "Cleaning",     "id": "Kebersihan",     "th": "ทำความสะอาด",     "vi": "Vệ Sinh Nhà",     "color": "#0369a1", "icon": "✨" },
-    "appliances":   { "zh-TW": "家電選購", "en": "Appliances",   "id": "Elektronik Rumah","th": "เครื่องใช้ไฟฟ้า", "vi": "Đồ Gia Dụng",     "color": "#b45309", "icon": "⚡" },
-    "small-spaces": { "zh-TW": "小宅放大", "en": "Small Spaces", "id": "Ruang Sempit",   "th": "คอนโดพื้นที่น้อย", "vi": "Căn Hộ Nhỏ",      "color": "#6d28d9", "icon": "📐" }
+    "organization": {
+      "zh-TW": "收納整理",
+      "en": "Organization",
+      "id": "Penataan Rumah",
+      "th": "จัดระเบียบบ้าน",
+      "vi": "Sắp Xếp Nhà Cửa",
+      "color": "#0f766e",
+      "icon": "📦"
+    },
+    "cleaning": {
+      "zh-TW": "清潔實務",
+      "en": "Cleaning",
+      "id": "Kebersihan",
+      "th": "ทำความสะอาด",
+      "vi": "Vệ Sinh Nhà",
+      "color": "#0369a1",
+      "icon": "✨"
+    },
+    "appliances": {
+      "zh-TW": "家電選購",
+      "en": "Appliances",
+      "id": "Elektronik Rumah",
+      "th": "เครื่องใช้ไฟฟ้า",
+      "vi": "Đồ Gia Dụng",
+      "color": "#b45309",
+      "icon": "⚡"
+    },
+    "small-spaces": {
+      "zh-TW": "小宅放大",
+      "en": "Small Spaces",
+      "id": "Ruang Sempit",
+      "th": "คอนโดพื้นที่น้อย",
+      "vi": "Căn Hộ Nhỏ",
+      "color": "#6d28d9",
+      "icon": "📐"
+    }
   },
-
   "adsense_client": "",
   "adsense_slot_top": "",
   "adsense_slot_mid": "",
   "google_site_verification": "HLrcj-HbOa2Pm-0iDZUdZHi0W8F4XHL5zaCfH3J5auQ",
   "affiliates_one_adlink_src": "https://cdn.adotone.com/production/adlinks/7a85719a4eda32093bd417b21cff12fa4dea50775405b3dd9680f81a89f3da93.js",
   "ga4_id": "",
-
   "affiliates": [
     {
       "id": "example-vacuum",
       "name": "hengstyle 恆隆行官方線上購（Dyson / 居家家電代理）",
       "url": "https://afflink.one/s/l9XTf",
       "note": "台灣原廠代理，可查詢無線吸塵器、空氣清淨機最新機型與活動",
-      "langs": ["zh-TW"],
-      "cats": ["appliances", "cleaning"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "appliances",
+        "cleaning"
+      ]
     },
     {
       "id": "example-dehumidifier",
       "name": "Roommi 臺灣官方商城（小宅除濕機與生活家電）",
       "url": "https://afflink.one/s/L12fC",
       "note": "適合租屋族與小坪數家庭的輕量生活家電與除濕機",
-      "langs": ["zh-TW"],
-      "cats": ["appliances", "small-spaces"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "appliances",
+        "small-spaces"
+      ]
     },
     {
       "id": "lg-appliances",
       "name": "LG 臺灣官方線上商城（變頻除濕機 / 吸塵器 / 清淨機）",
       "url": "https://onelink.one/s/voCau",
       "note": "原廠直營，可比較一級能效變頻除濕機、無線吸塵器與空氣清淨機規格",
-      "langs": ["zh-TW"],
-      "cats": ["appliances"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "appliances"
+      ]
     },
     {
       "id": "shcj-storage",
       "name": "SHCJ 生活采家官方商城（廚房／衛浴／居家收納用品）",
       "url": "https://onelink.one/s/w2B3W",
       "note": "不鏽鋼廚房架、浴室免鑽孔收納、衣櫃與玄關整理好物",
-      "langs": ["zh-TW"],
-      "cats": ["organization", "small-spaces", "cleaning"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "organization",
+        "small-spaces",
+        "cleaning"
+      ]
     },
     {
       "id": "acerpure-purifier",
       "name": "Acerpure 宏碁智新官方商城（空氣清淨機／生活家電）",
       "url": "https://onelink.one/s/T3nt8",
       "note": "適合台灣家庭的 HEPA 空氣清淨機、循環扇與廚房家電",
-      "langs": ["zh-TW"],
-      "cats": ["appliances"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "appliances"
+      ]
     },
     {
       "id": "shopee-mall-home",
       "name": "Shopee 蝦皮商城｜居家生活與家電館",
       "url": "https://onelink.one/s/olziF",
       "note": "品牌官方旗艦店集中區，方便比價收納盒、清潔用品與各品牌小家電",
-      "langs": ["zh-TW"],
-      "cats": ["organization", "small-spaces", "cleaning", "appliances"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "organization",
+        "small-spaces",
+        "cleaning",
+        "appliances"
+      ]
     },
     {
       "id": "rakuten-home",
       "name": "Rakuten 臺灣樂天市場｜居家收納與家電專區",
       "url": "https://afflink.one/s/y4riC",
       "note": "適合採購日系收納好物與小家電，常搭配點數回饋活動",
-      "langs": ["zh-TW"],
-      "cats": ["organization", "small-spaces"]
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "organization",
+        "small-spaces"
+      ]
     },
     {
       "id": "example-label-maker",
       "name": "(Example) Compact Bluetooth Label Maker",
       "url": "",
       "note": "Great for pantry, fridge, and closet zones (add your Amazon Associates link)",
-      "langs": ["en"]
+      "langs": [
+        "en"
+      ]
     },
     {
       "id": "example-dehumidifier-en",
       "name": "(Example) Energy Star 35-Pint Dehumidifier",
       "url": "",
       "note": "Quiet operation for bedrooms and mid-sized basements (add your affiliate link)",
-      "langs": ["en"]
+      "langs": [
+        "en"
+      ]
     },
     {
       "id": "example-airfryer-id",
       "name": "Xiaomi Official Store Indonesia (Air Fryer & Air Purifier)",
       "url": "https://onelink.one/s/FdcoC",
       "note": "Cek pilihan Smart Air Fryer, Air Purifier HEPA, dan vacuum resmi bergaransi Indonesia",
-      "langs": ["id"]
+      "langs": [
+        "id"
+      ]
     },
     {
       "id": "bhinneka-id",
       "name": "Bhinneka Indonesia — Elektronik & Peralatan Rumah",
       "url": "https://linkgo.one/s/jfKky",
       "note": "Bandingkan spesifikasi dan harga resmi peralatan dapur serta elektronik rumah tangga",
-      "langs": ["id"]
+      "langs": [
+        "id"
+      ]
     },
     {
       "id": "example-purifier-th",
       "name": "Shopee Mall ประเทศไทย — เครื่องใช้ไฟฟ้าและของใช้ในบ้าน",
       "url": "https://onelink.one/s/zp58l",
       "note": "เช็กราคาเครื่องฟอกอากาศ PM2.5 หม้อทอดไร้น้ำมัน และพัดลมพกพาจากร้าน Official",
-      "langs": ["th"]
+      "langs": [
+        "th"
+      ]
     },
     {
       "id": "lazada-th",
       "name": "Lazada ประเทศไทย — รวมโปรเครื่องใช้ไฟฟ้าและของแต่งคอนโด",
       "url": "https://linkgo.one/s/PEUjy",
       "note": "เปรียบเทียบราคาเครื่องฟอกอากาศ หม้อทอดไร้น้ำมัน และอุปกรณ์จัดระเบียบบ้าน",
-      "langs": ["th"]
+      "langs": [
+        "th"
+      ]
     },
     {
       "id": "example-airfryer-vi",
       "name": "Shopee Mall Việt Nam — Đồ Gia Dụng & Thiết Bị Nhà Cửa",
       "url": "https://afflink.one/s/Xi56j",
       "note": "Tham khảo nồi chiên không dầu, máy lọc không khí PM2.5 và robot hút bụi chính hãng",
-      "langs": ["vi"]
+      "langs": [
+        "vi"
+      ]
+    },
+    {
+      "id": "dreame-intl-zh",
+      "name": "Dreame 追覓國際官方商城（掃地機器人 / 無線吸塵器）",
+      "url": "https://afftck.com/track/clicks/9843/c627c2bc9b0620d7ff8eec23d62e9e44246c4fc163b2a0f90e68b60671401de",
+      "note": "國際版通路，下單前請確認寄送台灣、電壓與保固條件；本站未實測，規格以官方頁面為準",
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "appliances",
+        "cleaning"
+      ]
+    },
+    {
+      "id": "dreame-intl-en",
+      "name": "Dreame International Store (Robot Vacuums / Cordless Vacuums)",
+      "url": "https://afftck.com/track/clicks/9843/c627c2bc9b0620d7ff8eec23d62e9e44246c4fc163b2a0f90e68b60671401de",
+      "note": "International store — check shipping to your country, voltage and warranty before ordering. Not hands-on tested by us; see the official page for specs.",
+      "langs": [
+        "en"
+      ],
+      "cats": [
+        "appliances",
+        "cleaning"
+      ]
+    },
+    {
+      "id": "aliexpress-home",
+      "name": "AliExpress 全球速賣通（平價收納小物）",
+      "url": "https://affsrc.com/track/clicks/1126/c627c2bc9b0620d7ff8fec23d62e9e44246c4fc163b2a0f90661b00371401de",
+      "note": "適合收納盒、掛勾、隙縫架等平價小物；下單前留意運送時間與退貨條件",
+      "langs": [
+        "zh-TW"
+      ],
+      "cats": [
+        "organization",
+        "small-spaces"
+      ]
     }
   ]
 }
