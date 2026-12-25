@@ -568,9 +568,13 @@ def markdown(text, prefix=""):
                 items = []
                 while i < len(lines) and re.match(pat, lines[i].strip()):
                     item = re.sub(pat, "", lines[i].strip(), count=1)
-                    item = re.sub(r"^\[( |x|X)\]\s*",
-                                  lambda mm: '<span class="chk">' + ("☐" if mm.group(1) == " " else "☑") + "</span> ", item)
-                    items.append(f"<li>{inline(item, prefix)}</li>")
+                    chk = re.match(r"^\[( |x|X)\]\s*", item)
+                    if chk:
+                        item = item[chk.end():]
+                        box = "☐" if chk.group(1) == " " else "☑"
+                        items.append(f'<li><span class="chk">{box}</span> {inline(item, prefix)}</li>')
+                    else:
+                        items.append(f"<li>{inline(item, prefix)}</li>")
                     i += 1
                 out.append(f"<{tag}>{''.join(items)}</{tag}>")
                 break
