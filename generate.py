@@ -99,6 +99,59 @@ def read_lines(path):
             if l.strip() and not l.strip().startswith("#")]
 
 
+def sync_open_draft_topics():
+    """把未合併 draft PR 已用的主題併入本機 done 清單，避免隔天重複選題。
+
+    本 repo 為公開 repo，可用未驗證 GitHub API 讀取；失敗時靜默跳過，
+    不影響正常生成（最差情況是回到舊行為）。
+    """
+    repo = os.environ.get("GITHUB_REPOSITORY", "ZHE0526/passive-income-site")
+    try:
+        # 優先用 git ls-remote 列 draft 分支（公開 repo 免驗證、不吃 API 限額）
+        branches = []
+        try:
+            import subprocess
+            out = subprocess.run(
+                ["git", "ls-remote", "--heads",
+                 f"https://github.com/{repo}.git", "draft/*"],
+                capture_output=True, text=True, timeout=30)
+            branches = [l.split("refs/heads/")[1].strip()
+                        for l in out.stdout.splitlines() if "refs/heads/" in l]
+        except Exception:
+            branches = []
+        if not branches:
+            headers = {"Accept": "application/vnd.github+json",
+                       "User-Agent": "betterhomelab-generator"}
+            token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=50",
+                headers=headers)
+            with urllib.request.urlopen(req, timeout=20) as r:
+                prs = json.loads(r.read().decode("utf-8"))
+            branches = [p["head"]["ref"] for p in prs
+                        if p.get("head", {}).get("ref", "").startswith("draft/")]
+        for br in branches:
+            for done_path in sorted(TOPICS.glob("*.done.txt")):
+                url = (f"https://raw.githubusercontent.com/{repo}/{br}"
+                       f"/topics/{done_path.name}")
+                try:
+                    with urllib.request.urlopen(url, timeout=20) as r:
+                        remote = r.read().decode("utf-8", "ignore").splitlines()
+                except Exception:
+                    continue
+                local = read_lines(done_path)
+                add = [l.strip() for l in remote
+                       if l.strip() and l.strip() not in local]
+                if add:
+                    with open(done_path, "a", encoding="utf-8") as f:
+                        f.write("\n".join(add) + "\n")
+                    print(f"  🔁 {br} {done_path.name}: 同步 {len(add)} 個已用主題")
+    except Exception as exc:
+        print(f"  ⚠️ 同步未合併草稿主題失敗（略過）：{exc}")
+
+
 def next_topic(lang):
     done = set(read_lines(TOPICS / f"{lang}.done.txt"))
     for t in read_lines(TOPICS / f"{lang}.txt"):
@@ -224,6 +277,7 @@ def main():
     ap.add_argument("--lang", choices=list(cfg["languages"]), default=None)
     args = ap.parse_args()
     langs = [args.lang] if args.lang else list(cfg["languages"])
+    sync_open_draft_topics()
     created = 0
     for lang in langs:
         for _ in range(args.count):
