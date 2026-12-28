@@ -180,8 +180,9 @@ DESCRIPTION: meta description, under 155 characters
     text = re.sub(r"^```[a-zA-Z]*\n", "", text)
     text = re.sub(r"\n```\s*$", "", text)
     head, sep, body = text.partition("\n---")
-    if not sep or len(body) < 500:
-        print(f"  ⚠️ AI 回應格式不正確，略過：{topic}")
+    # 最低長度與結構驗證：攔截生成截斷（例如只剩 FAQ 的半成品）
+    if not sep or len(body) < 2500 or body.count("\n## ") < 4:
+        print(f"  ⚠️ AI 回應過短或結構不完整（{len(body)} 字），略過：{topic}")
         return None
     meta = {}
     for l in head.splitlines():
