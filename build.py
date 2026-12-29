@@ -653,9 +653,9 @@ def pick_auto_affiliates(cfg, lang, category, limit=2):
     cands = [a for a in cfg.get("affiliates", []) if a.get("url") and lang in a.get("langs", [])]
     if not cands:
         return []
+    # 只自動插入分類相符的卡，避免不相關主題出現錯置卡片（如收納文出現吸塵器卡）
     matched = [a for a in cands if category in a.get("cats", [])]
-    fallback = [a for a in cands if a not in matched]
-    return (matched + fallback)[:limit]
+    return matched[:limit]
 
 
 def auto_aff_section_html(cfg, lang, category, limit=2):

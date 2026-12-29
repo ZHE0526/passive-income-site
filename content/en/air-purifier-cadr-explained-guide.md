@@ -38,21 +38,23 @@ Sizing an air purifier requires matching its Smoke CADR to your room dimensions.
 
 For rooms with standard 8-foot ceilings, the calculation is straightforward:
 
-$$\text{Minimum Smoke CADR (CFM)} = \text{Room Area (sq ft)} \times \frac{2}{3}$$
+**Minimum Smoke CADR (CFM) = Room Area (sq ft) x 2/3**
 
-* **Small Bedroom (150 sq ft):** $150 \times 0.67 \approx 100 \text{ CADR}$
-* **Primary Bedroom (250 sq ft):** $250 \times 0.67 \approx 167 \text{ CADR}$
-* **Open Living Area (400 sq ft):** $400 \times 0.67 \approx 268 \text{ CADR}$
+* **Small Bedroom (150 sq ft):** 150 x 0.67 = about 100 CADR
+* **Primary Bedroom (250 sq ft):** 250 x 0.67 = about 167 CADR
+* **Open Living Area (400 sq ft):** 400 x 0.67 = about 268 CADR
 
 ### Quick-Reference CADR Sizing Chart
 
-| Room Size (Sq Ft) | Ideal Room Type | Minimum Smoke CADR (CFM) | Minimum Dust CADR (CFM) | Target Air Changes (ACH) |
-| :--- | :--- | :--- | :--- | :--- |
-| **100 – 150** | Small nursery, home office | 100 CFM | 105 CFM | 4.8 – 5.0 |
-| **150 – 250** | Guest bedroom, standard bedroom | 165 CFM | 175 CFM | 4.8 – 5.0 |
-| **250 – 350** | Primary suite, enclosed living room | 235 CFM | 245 CFM | 4.8 – 5.0 |
-| **350 – 500** | Large open living/dining space | 335 CFM | 350 CFM | 4.8 – 5.0 |
-| **500+** | Multi-room open layout | 350+ CFM (or 2 units) | 380+ CFM | 4.8 – 5.0 |
+| Room Size (Sq Ft) | Ideal Room Type | Minimum Smoke CADR (CFM) | Target Air Changes (ACH) |
+| :--- | :--- | :--- | :--- |
+| **100 – 150** | Small nursery, home office | 67 – 100 CFM | 4.8 – 5.0 |
+| **150 – 250** | Guest bedroom, standard bedroom | 100 – 167 CFM | 4.8 – 5.0 |
+| **250 – 350** | Primary suite, enclosed living room | 167 – 233 CFM | 4.8 – 5.0 |
+| **350 – 500** | Large open living/dining space | 233 – 333 CFM | 4.8 – 5.0 |
+| **500+** | Multi-room open layout | 333+ CFM (or 2 units) | 4.8 – 5.0 |
+
+The CADR range follows the two-thirds rule across each room-size range; use the upper end if your room is near the top of its range.
 
 ### Adjusting for High Ceilings and Open Layouts
 
@@ -102,7 +104,7 @@ A high CADR unit that costs hundreds of dollars annually in replacement filters 
 Follow this checklist to evaluate any air purifier before purchasing:
 
 - [ ] **Measure the space:** Calculate length × width (and ceiling height if over 8 feet).
-- [ ] **Locate verified CADR specs:** Identify the Smoke CADR in CFM. If only metric ($m^3/h$) is provided, divide by 1.7 to convert to CFM.
+- [ ] **Locate verified CADR specs:** Identify the Smoke CADR in CFM. If only metric (m3/h) is provided, divide by 1.7 to convert to CFM.
 - [ ] **Size up for noise management:** Select a machine with a Smoke CADR roughly 15% to 30% above your minimum calculation so you can run it on quieter, lower fan settings.
 - [ ] **Check filtration type:** Ensure the particulate filter is True HEPA (capturing 99.97% of particles down to 0.3 microns) rather than vague "HEPA-type" media.
 - [ ] **Confirm carbon weight:** Check whether the unit uses a granular carbon bed or merely a thin carbon sheet if odor control matters to you.
