@@ -69,7 +69,6 @@ Khi máy hút bụi vận hành, lượng khí thải thổi ngược ra không 
 ### Đầu hút sàn có con lăn cơ học
 Lực hút chỉ tạo ra luồng kéo, còn con lăn gắn motor mới là bộ phận trực tiếp đánh bật bụi bám dính dưới sàn và cuốn tóc vào họng hút. Với sàn nhà chung cư Việt Nam (chủ yếu là gạch men và sàn gỗ), đầu hút con lăn mềm (Fluffy Roller) là lựa chọn tối ưu nhất vì không làm xước mặt sàn và ít bị quấn tóc hơn so với đầu chổi cứng.
 
-[[aff:example-airfryer-vi]]
 
 ## Ai nên và không nên mua máy hút bụi không dây?
 
