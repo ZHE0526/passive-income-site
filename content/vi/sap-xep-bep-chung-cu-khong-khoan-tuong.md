@@ -53,8 +53,6 @@ Với tường ốp kính cường lực hoặc gạch men phẳng bóng ở khu
 *   **Vị trí khuyên dùng:** Treo nắp vung nồi, giỏ đựng giẻ rửa bát và nước rửa chén cạnh bồn.
 *   **Kỹ thuật dán bền:** Lau sạch bề mặt gạch bằng cồn y tế để loại bỏ hoàn toàn màng dầu mỡ, lau khô tuyệt đối, dán miếng dán và miết chặt từ trong ra ngoài để đẩy hết bọt khí. Để keo ổn định tối thiểu 24 đến 48 giờ trước khi treo vật nặng lên.
 
-[[aff:example-airfryer-vi]]
-
 ## Bảng so sánh các giải pháp lưu trữ không cần khoan tường
 
 Tùy vào tải trọng của đồ đạc và vị trí lắp đặt, bạn nên cân nhắc ưu nhược điểm của từng phương án để tránh tình trạng rơi vỡ nguy hiểm trong quá trình sinh hoạt:
@@ -78,8 +76,6 @@ Một gian bếp chung cư hiện đại thường tích hợp khá nhiều máy
     *   *Dùng theo dịp (máy nướng bánh mì, nồi lẩu điện):* Cất gọn lên các đợt tủ trên cao cùng hộp carton nguyên bản của máy.
 *   **Gom dây điện thừa:** Dây dẫn của các thiết bị này thường dài và lộn xộn. Dùng miếng dán silicon quấn dây điện dán trực tiếp sau lưng thân máy để cuộn gọn gàng khi không sử dụng.
 
-[[aff:example-airfryer-vi]]
-
 ## Những sai lầm khiến bếp chung cư dọn mãi vẫn bừa
 
 Rất nhiều gia đình sau khi mua sắm hàng loạt phụ kiện thông minh về vẫn thấy bếp chật chội. Nguyên nhân thường xuất phát từ các thói quen sau:
@@ -99,8 +95,6 @@ Rất nhiều gia đình sau khi mua sắm hàng loạt phụ kiện thông minh
 **Không phù hợp cho:**
 *   Các gia đình có bộ sưu tập nồi chảo gang đúc hoặc đồ gốm sứ thủ công trọng lượng lớn cần kệ chịu lực hạng nặng (những trường hợp này bắt buộc phải thi công bắt nở sắt chuyên dụng vào tường bê tông).
 *   Những căn bếp có tường sơn vôi ve cũ, tường bong tróc hoặc ốp gạch men sần sùi dạng gạch thẻ cổ điển, vì các loại keo dán hay giác hút chân không hoàn toàn không có độ bám dính an toàn trên các bề mặt này.
-
-[[aff:example-airfryer-vi]]
 
 ## FAQ
 

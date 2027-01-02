@@ -1,6 +1,6 @@
 ---
-title: "How to Deep Clean a Mattress at Home (Step-by-Step)"
-description: "Learn how to deep clean your mattress at home with simple supplies. Remove tough stains, eliminate odors, and keep your bed fresh safely."
+title: "How to Clean a Mattress at Home, Step by Step"
+description: "Check care instructions, vacuum seams and compare spot-cleaning methods for common mattress stains."
 date: "2026-12-31"
 category: "cleaning"
 topic: "how to deep clean a mattress at home"
