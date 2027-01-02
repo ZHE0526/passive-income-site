@@ -61,8 +61,6 @@ Membeli perabot ukuran standar rumah tinggal adalah kesalahan paling sering peng
 * **Stool penyimpanan (ottoman box):** Kotak duduk berlapis busa yang tutupnya bisa dibuka. Berfungsi ganda sebagai kursi tamu sekaligus tempat menyimpan setrika, hair dryer, atau perkakas ringan.
 * **Troli dorong 3 tingkat (utility cart):** Rak beroda berukuran ramping yang bisa diselipkan di antara kasur dan dinding atau di samping meja kerja. Sangat mudah digeser saat lantai hendak disapu.
 
-[[aff:bhinneka-id]]
-
 ---
 
 ## 5. Penataan Sudut Masak dan Elektronik Hemat Daya
@@ -73,8 +71,6 @@ Jika daya listrik kosan Anda terbatas (umumnya berkisar 450 VA hingga 1300 VA pe
 * **Mini rice cooker (0,8 – 1,2 liter):** Cukup untuk 1–2 porsi makan, tidak memakan tempat meja, dan biasanya memakan daya di bawah 300 watt.
 * **Compact air fryer low-watt:** Solusi praktis memasak lauk tanpa cipratan minyak di lantai kos. Cari model berkapasitas 2 hingga 3 liter agar pas di atas troli dorong.
 * **Air purifier meja:** Jika sirkulasi udara kamar kos terbatas, penempatan pembersih udara berfilter HEPA berukuran kompak sangat membantu menyerap bau apek dan partikel debu halus.
-
-[[aff:example-airfryer-id]]
 
 ---
 
