@@ -1,6 +1,6 @@
 ---
-title: "Cách Tẩy Cặn Canxi Vách Kính & Vòi Sen An Toàn Tại Nhà"
-description: "Hướng dẫn tẩy sạch cặn canxi vảy cá trên vách kính và vòi sen chung cư an toàn, không xước kính, không làm cháy lớp mạ crom kim loại."
+title: "Cách vệ sinh cặn canxi trên vách kính và vòi sen"
+description: "Tìm hiểu cách kiểm tra bề mặt và lựa chọn phương pháp vệ sinh phù hợp với kính và lớp mạ vòi sen."
 date: "2027-01-01"
 category: "cleaning"
 topic: "cách tẩy cặn canxi trên vách kính nhà tắm và vòi sen an toàn"

@@ -116,8 +116,6 @@ Once items are off the garage floor, sweeping and dust control become much simpl
 
 For homes with sealed garage floors or dedicated utility rooms connected to the garage, keeping high-traffic entry points clean helps extend the life of your indoor floor finishes.
 
-[[aff:dreame-intl-en]]
-
 For general concrete floors, a basic stiff-bristle push broom along with a heavy-duty shop vacuum handles heavy wood chips, dry soil, and garage workbench cleanup better than standard house brooms.
 
 ---

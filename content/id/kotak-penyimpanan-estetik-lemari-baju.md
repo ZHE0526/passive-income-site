@@ -75,8 +75,6 @@ Menata pakaian ke dalam wadah estetik hanyalah langkah awal. Tantangan terbesar 
 
 Jika Anda menaruh kotak penyimpanan di lemari yang jarang dibuka, partikel debu halus tetap bisa masuk melalui celah pintu geser atau engsel. Sebelum memasukkan wadah-wadah baru, kosongkan lemari secara total, seka setiap sudut ambalan, lalu sedot sisa debu sudut mati menggunakan *vacuum cleaner* dengan ujung sikat mini (*crevice tool*).
 
-[[aff:example-airfryer-id]]
-
 Setelah ambalan bersih dan kering sempurna, pasang produk penyerap lembap (*dehumidifier* sekali pakai atau tipe gel silika isi ulang) di pojok lemari. Langkah ini menjaga agar kotak berbahan kain atau karton tidak melengkung dan pakaian di dalamnya bebas dari bau apek.
 
 ---
